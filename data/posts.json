@@ -1,0 +1,39 @@
+{
+  "$comment": "網誌文章索引。文章內容放在 posts/<slug>.md（Markdown，可用 ```abc 區塊插入樂譜）。category 請用 categories 裡的 id。",
+  "categories": [
+    { "id": "theory", "label": "樂理知識" },
+    { "id": "ensemble", "label": "合奏心法" },
+    { "id": "guitar", "label": "吉他" },
+    { "id": "strings", "label": "提琴" },
+    { "id": "keys", "label": "鍵盤" },
+    { "id": "winds", "label": "管樂與口琴" },
+    { "id": "percussion", "label": "打擊與 Cajón" },
+    { "id": "vocal", "label": "人聲" }
+  ],
+  "posts": [
+    {
+      "slug": "reading-lead-sheets",
+      "title": "看懂 Lead Sheet：旋律、和弦記號與 Form",
+      "category": "theory",
+      "date": "2026-12-21",
+      "author": "Hsinchu Acoustic Jam",
+      "summary": "Jam 現場大家只看同一張譜。這篇帶你讀懂 Lead Sheet 上的每個符號，以及怎麼數 Form 不迷路。"
+    },
+    {
+      "slug": "first-jam-checklist",
+      "title": "第一次參加 Jam：出發前的 8 個默契",
+      "category": "ensemble",
+      "date": "2026-12-21",
+      "author": "Hsinchu Acoustic Jam",
+      "summary": "不用很厲害，只要懂得聽、懂得讓。從調音、音量到換人 Solo 的手勢，一次整理給你。"
+    },
+    {
+      "slug": "la-pompe-basics",
+      "title": "Gypsy Jazz 節奏吉他入門：La Pompe",
+      "category": "guitar",
+      "date": "2026-12-21",
+      "author": "Hsinchu Acoustic Jam",
+      "summary": "Minor Swing 的靈魂在節奏吉他。從右手的下刷、悶音到左手放鬆，三個步驟練出 La Pompe。"
+    }
+  ]
+}

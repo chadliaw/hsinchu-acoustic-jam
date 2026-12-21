@@ -1,0 +1,55 @@
+{
+  "$comment": "小工具目錄。type: native（本站自製，href 指向 tools.html 內的錨點）或 external（外部網站，開新分頁）。新增外部工具只要加一筆 external 即可。",
+  "tools": [
+    {
+      "type": "native",
+      "title": "五度圈互動介面",
+      "href": "#circle",
+      "icon": "◎",
+      "description": "點選任一調：調號、順階和弦、常用進行一次看完，還能直接試聽。",
+      "tags": ["樂理", "移調"]
+    },
+    {
+      "type": "native",
+      "title": "音階查詢",
+      "href": "#scales",
+      "icon": "♪",
+      "description": "Melodic Minor、Blues、Altered 等 20+ 種音階，正確拼法＋鍵盤＋吉他指板。",
+      "tags": ["即興", "音階"]
+    },
+    {
+      "type": "native",
+      "title": "節拍器",
+      "href": "#metronome",
+      "icon": "♩",
+      "description": "不飄拍的 Web Audio 節拍器，可一鍵套用本期曲目速度。",
+      "tags": ["節奏"]
+    },
+    {
+      "type": "native",
+      "title": "和弦循環伴奏",
+      "href": "scores.html#looper",
+      "icon": "↻",
+      "description": "讀取樂譜裡的和弦，選段落循環播放，跟著練 Solo 或 Comping。",
+      "tags": ["伴奏", "練習"]
+    },
+    {
+      "type": "external",
+      "title": "音階偵測器",
+      "href": "https://claude.ai/artifact/L8KEZ1mvcGWV49gzzV8x2Z",
+      "icon": "🎼",
+      "description": "以 Claude Artifact 製作的音階偵測工具。",
+      "tags": ["音階"],
+      "source": "Claude Artifact"
+    },
+    {
+      "type": "external",
+      "title": "Sound Lab",
+      "href": "https://sound-lab-3v3.pages.dev/",
+      "icon": "🎚",
+      "description": "節拍器、頻譜、分貝計、調音器與和弦辨識，全部在瀏覽器裡運作，聲音不會上傳。",
+      "tags": ["調音", "節奏", "音量"],
+      "source": "sound-lab-3v3.pages.dev"
+    }
+  ]
+}

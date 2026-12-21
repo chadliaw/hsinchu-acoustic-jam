@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小工具｜Hsinchu Acoustic Jam</title>
+  <meta name="description" content="五度圈、音階查詢、節拍器與精選外部練習工具。">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/js/tailwind.config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script type="module" src="assets/js/pages/tools.js"></script>
+</head>
+<body class="bg-cream text-espresso font-sans antialiased selection:bg-wood/20 selection:text-espresso">
+  <div id="site-header"></div>
+
+  <!-- 工具目錄 -->
+  <section class="py-12 sm:py-16 border-b border-espresso/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <span class="text-xs font-bold tracking-widest uppercase text-wood">Practice Tools</span>
+      <h1 class="font-serif text-3xl sm:text-4xl font-bold text-espresso mt-1">小工具</h1>
+      <p class="text-sm sm:text-base text-espresso/75 mt-2 mb-8 max-w-2xl">
+        本站自製的互動工具，加上夥伴們推薦的外部工具，統一收在這裡。想推薦好用工具？在 <code class="text-xs bg-parchment px-1.5 py-0.5 rounded">data/tools.json</code> 加一筆就好。
+      </p>
+      <div id="tool-directory" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </div>
+  </section>
+
+  <!-- 五度圈 -->
+  <section id="circle" class="py-12 sm:py-16 bg-parchment/50 border-b border-espresso/10 scroll-mt-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="font-serif text-2xl sm:text-3xl font-bold text-espresso">五度圈互動介面</h2>
+      <p class="text-sm text-espresso/70 mt-1 mb-6">外圈是大調、內圈是關係小調。點任一格即可切換並試聽主和弦。</p>
+      <div id="circle-app" class="bg-cream rounded-3xl shadow-md border border-espresso/10 p-5 sm:p-7"></div>
+    </div>
+  </section>
+
+  <!-- 音階查詢 -->
+  <section id="scales" class="py-12 sm:py-16 border-b border-espresso/10 scroll-mt-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="font-serif text-2xl sm:text-3xl font-bold text-espresso">音階查詢</h2>
+      <p class="text-sm text-espresso/70 mt-1 mb-6">音名依樂理規則拼寫（例如 A Altered 會寫成 B♯ 而不是 C），方便對照五線譜。</p>
+      <div id="scale-app" class="bg-white rounded-3xl shadow-sm border border-espresso/10 p-5 sm:p-7"></div>
+    </div>
+  </section>
+
+  <!-- 節拍器 -->
+  <section id="metronome" class="py-12 sm:py-16 bg-parchment/50 scroll-mt-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-xl mx-auto bg-cream rounded-3xl shadow-md border border-espresso/10 p-6 sm:p-8">
+        <h2 class="font-serif text-2xl font-bold text-espresso mb-6 text-center">節拍器</h2>
+        <div class="flex items-center justify-center gap-4 sm:gap-6 mb-7" id="beat-indicators"></div>
+
+        <div class="flex items-center justify-center gap-6 mb-6">
+          <button id="bpm-minus" class="w-11 h-11 rounded-full bg-parchment hover:bg-wood hover:text-cream border border-espresso/15 flex items-center justify-center text-xl font-bold transition-all shadow-sm">−</button>
+          <div class="text-center w-28">
+            <div id="bpm-value" class="font-serif text-5xl font-bold text-espresso tabular-nums">120</div>
+            <div class="text-xs font-semibold tracking-widest text-espresso/55 uppercase mt-1">BPM</div>
+          </div>
+          <button id="bpm-plus" class="w-11 h-11 rounded-full bg-parchment hover:bg-wood hover:text-cream border border-espresso/15 flex items-center justify-center text-xl font-bold transition-all shadow-sm">+</button>
+        </div>
+
+        <div class="mb-6">
+          <input id="bpm-slider" type="range" min="40" max="220" value="120" class="w-full custom-range">
+          <div class="flex justify-between text-xs text-espresso/50 mt-2 font-medium"><span>40</span><span>120</span><span>220</span></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-espresso/10">
+          <div class="flex items-center gap-2">
+            <button data-beats="4" class="ts-btn px-4 py-2 rounded-xl text-sm font-bold bg-forest text-cream transition-all">4/4</button>
+            <button data-beats="3" class="ts-btn px-4 py-2 rounded-xl text-sm font-bold bg-parchment text-espresso/75 hover:bg-wood/15 transition-all">3/4</button>
+          </div>
+          <button id="sync-song-bpm" class="px-3 py-2 rounded-xl bg-parchment hover:bg-espresso/10 text-espresso text-xs font-semibold border border-espresso/15 transition-all">本期曲目速度 ▾</button>
+          <div id="bpm-presets" class="hidden w-full flex flex-wrap gap-2"></div>
+          <button id="metro-toggle" class="w-full px-7 py-2.5 rounded-full bg-wood hover:bg-wood-dark text-cream font-semibold shadow-sm transition-all">
+            <span id="metro-toggle-text">開始</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+</body>
+</html>

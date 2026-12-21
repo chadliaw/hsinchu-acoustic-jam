@@ -1,0 +1,46 @@
+/* 樂譜容器 */
+#paper svg {
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100%;
+}
+
+/* 試聽時的播放游標 */
+#paper .abcjs-playing {
+  fill: #8B5E3C;
+  stroke: #8B5E3C;
+}
+
+/* 滑桿美化 */
+input[type="range"].custom-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: #E2D9C8;
+  border-radius: 999px;
+  outline: none;
+}
+input[type="range"].custom-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #8B5E3C;
+  cursor: pointer;
+  border: 3px solid #FAF7F2;
+  box-shadow: 0 2px 5px rgba(44, 34, 30, 0.25);
+}
+input[type="range"].custom-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #8B5E3C;
+  cursor: pointer;
+  border: 3px solid #FAF7F2;
+  box-shadow: 0 2px 5px rgba(44, 34, 30, 0.25);
+}
+
+/* 隱藏捲軸但保留滾動功能 */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

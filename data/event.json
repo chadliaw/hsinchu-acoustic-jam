@@ -1,0 +1,16 @@
+{
+  "$comment": "本期聚會公告。每期只要改這個檔案即可，首頁與報名彈窗會自動更新。setlist 填 songs.json 裡的 id。",
+  "volume": "Vol. 01",
+  "status": "開放報名中",
+  "genres": "Gypsy・Folk・Blues・Pop",
+  "date": "2027/01/10 (日)",
+  "time": "14:00 – 16:30",
+  "location": "新竹市區",
+  "locationNote": "確認成團後群組通知",
+  "capacity": "限額 4 – 6 人",
+  "capacityNote": "保持音量平衡與互動",
+  "minPrepared": 2,
+  "recruiting": "木吉他、Bass、小提琴、口琴、曼陀林、Cajón、人聲",
+  "formUrl": "https://forms.google.com",
+  "setlist": ["minor-swing", "blues-g", "wagon-wheel", "stand-by-me"]
+}
