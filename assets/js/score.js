@@ -15,7 +15,9 @@ let playing = false;
 /** 譜面字體：和弦、標題、段落記號用手寫體，像 Real Book */
 export const ABC_FORMAT = {
   titlefont: 'Kalam 24', subtitlefont: 'Kalam 16', composerfont: 'Kalam 14',
-  gchordfont: 'Kalam 16', partsfont: 'Kalam 15', tempofont: 'Kalam 14',
+  gchordfont: 'Kalam 16', tempofont: 'Kalam 14',
+  // 段落記號（A、B…）像 Real Book 一樣加框、放大，一眼就看得到段落從哪裡開始
+  partsfont: 'Kalam 22 bold', partsbox: true,
   annotationfont: 'Kalam 13', wordsfont: 'Kalam 13', vocalfont: 'Kalam 13',
 };
 
@@ -26,6 +28,44 @@ export function abcLayout(el) {
   return w < NARROW
     ? { staffwidth: Math.max(260, w - 12), wrap: { minSpacing: 1.6, maxSpacing: 2.6, preferredMeasuresPerLine: 2 } }
     : {};
+}
+
+/**
+ * 譜面上的段落記號（A、B…）：ABCjs 內建的框是四條 1px 細線、緊貼著字，
+ * 而且記號浮在兩行中間，容易看成上一行的。這裡在畫完之後：
+ * 換成有內距的粗框，並往下移到貼近自己那一行的和弦上方（會撞到和弦就不移）。
+ */
+export function boxParts(container) {
+  const PAD_X = 5, PAD_Y = 2, GAP = 6;
+  const box = el => { const b = el.getBBox(); return { x: b.x, y: b.y, r: b.x + b.width, b: b.y + b.height }; };
+  container.querySelectorAll('g.abcjs-part').forEach(g => {
+    const text = g.querySelector('text');
+    if (!text) return;
+    g.querySelectorAll('path').forEach(p => p.remove()); // 拿掉內建的細框
+    const tb = box(text);
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('class', 'part-box');
+    // 單一字母（A、B）時框接近正方形，像 Real Book
+    const h = tb.b - tb.y + PAD_Y * 2;
+    const w = Math.max(tb.r - tb.x + PAD_X * 2, h * 0.9);
+    rect.setAttribute('x', (tb.x + tb.r) / 2 - w / 2);
+    rect.setAttribute('y', tb.y - PAD_Y);
+    rect.setAttribute('width', w);
+    rect.setAttribute('height', h);
+    g.insertBefore(rect, text);
+
+    // 同一行的和弦（class 都帶有 abcjs-l<行號>）
+    const line = [...g.classList].find(c => /^abcjs-l\d+$/.test(c));
+    if (!line) return;
+    const me = box(g);
+    const chords = [...container.querySelectorAll(`.abcjs-chord.${line}`)].map(box).filter(c => c.y > me.b);
+    if (!chords.length) return;
+    const chordTop = Math.min(...chords.map(c => c.y));
+    const dy = chordTop - GAP - me.b;
+    if (dy <= 0) return;
+    const hit = chords.some(c => c.x < me.r + 4 && c.r > me.x - 4 && c.y < me.b + dy + GAP);
+    if (!hit) g.setAttribute('transform', `translate(0 ${dy.toFixed(1)})`);
+  });
 }
 
 /** 和弦格、段落按鈕共用的排練記號（A、B…） */
@@ -80,7 +120,7 @@ function renderScore() {
     $('paper').innerHTML = `<p class="muted">${t('scores.noEngine')}</p>`;
     return null;
   }
-  return ABCJS.renderAbc('paper', state.song.abc, {
+  const visualObj = ABCJS.renderAbc('paper', state.song.abc, {
     responsive: 'resize',
     visualTranspose: state.visualShift,
     add_classes: true,
@@ -88,6 +128,8 @@ function renderScore() {
     paddingtop: 10, paddingbottom: 10, paddingleft: 4, paddingright: 4,
     ...abcLayout($('paper')),
   })[0];
+  boxParts($('paper'));
+  return visualObj;
 }
 
 function render() {

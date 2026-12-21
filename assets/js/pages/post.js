@@ -1,7 +1,7 @@
 // 單篇文章：讀取 posts/<slug>.md → Markdown 轉 HTML → ```abc 區塊轉成五線譜
 import { initLayout, fetchJson } from '../ui.js';
 import { localizePosts, postRow, postUrl, categoryLabel } from '../posts.js';
-import { ABC_FORMAT, abcLayout } from '../score.js';
+import { ABC_FORMAT, abcLayout, boxParts } from '../score.js';
 import { lang, t, formatDate, esc } from '../i18n.js';
 
 initLayout('blog');
@@ -54,6 +54,7 @@ async function main() {
     const [visualObj] = ABCJS.renderAbc(`abc-${i}`, code.textContent, {
       responsive: 'resize', add_classes: true, format: ABC_FORMAT, ...abcLayout(holder),
     });
+    boxParts(holder);
     if (ABCJS.synth.supportsAudio()) {
       const ctrl = new ABCJS.synth.SynthController();
       ctrl.load(`#abc-audio-${i}`, null, { displayPlay: true, displayProgress: true, displayRestart: true });
