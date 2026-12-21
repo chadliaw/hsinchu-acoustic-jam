@@ -1,9 +1,12 @@
-# 本機預覽用的極簡靜態伺服器（不需安裝 Python / Node）
+﻿# 本機預覽用的極簡靜態伺服器（不需安裝 Python / Node）
 # 用法：在專案資料夾執行  powershell -ExecutionPolicy Bypass -File .\serve.ps1
 # 然後打開 http://127.0.0.1:8000
 param([int]$Port = 8000)
 
 $root = $PSScriptRoot
+
+# 先整理網誌文章索引，讓本機預覽也看得到新文章
+& (Join-Path $root 'scripts/build-posts.ps1')
 $mime = @{
   '.html' = 'text/html; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'
   '.css' = 'text/css; charset=utf-8';   '.json' = 'application/json; charset=utf-8'

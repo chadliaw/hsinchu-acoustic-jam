@@ -13,7 +13,9 @@ async function main() {
 
   const res = await fetch(`posts/${encodeURIComponent(post.slug)}.md`, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`文章檔案載入失敗（HTTP ${res.status}）`);
-  const md = await res.text();
+  // 去掉開頭的 front matter（--- ... ---），以及和標題重複的第一個「# 標題」
+  let md = (await res.text()).replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
+  md = md.replace(/^\s*#\s+(.+)\r?\n/, (line, h) => (h.trim() === post.title ? '' : line));
 
   const cat = categories.find(c => c.id === post.category);
   document.title = `${post.title}｜Hsinchu Acoustic Jam`;

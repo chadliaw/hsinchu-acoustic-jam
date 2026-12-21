@@ -1,3 +1,10 @@
+---
+title: Gypsy Jazz 節奏吉他入門：La Pompe
+category: 吉他
+date: 2026-12-21
+summary: Minor Swing 的靈魂在節奏吉他。從右手的下刷、悶音到左手放鬆，三個步驟練出 La Pompe。
+---
+
 La Pompe（法文「幫浦」）是 Gypsy Jazz 節奏吉他的招牌刷法：一小節四下，**1、3 拍短而飽滿，2、4 拍更短、更乾脆**，聽起來像「蹦—恰、蹦—恰」。
 
 ## 步驟 1：只用下刷
