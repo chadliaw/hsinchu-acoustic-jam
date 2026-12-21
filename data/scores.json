@@ -16,6 +16,13 @@
                        "key":  "Am"
                    },
                    {
+                       "id":  "misty leadsheet",
+                       "file":  "scores/Misty LeadSheet.mxl",
+                       "title":  "Misty",
+                       "bpm":  80,
+                       "key":  "Eb"
+                   },
+                   {
                        "id":  "stand-by-me",
                        "file":  "scores/stand-by-me.abc",
                        "title":  "Stand By Me",
