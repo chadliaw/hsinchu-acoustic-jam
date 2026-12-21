@@ -33,6 +33,10 @@ export function makeSong(abc, entry = {}, rawMeta = {}) {
   };
 }
 
+/**
+ * 只讀曲目清單，不下載譜檔：曲名、曲風、速度都在 scores.json / songs.json 裡，
+ * 足夠先畫出曲目分頁。譜檔等真的要看那一首時才用 ensureAbc() 載入。
+ */
 export async function loadData() {
   const [index, event, extra] = await Promise.all([
     fetchJson('data/scores.json'),
@@ -41,19 +45,39 @@ export async function loadData() {
   ]);
   const metaById = Object.fromEntries((extra.songs || []).map(s => [s.id, s]));
 
-  const results = await Promise.allSettled(index.scores.map(async entry => {
-    const res = await fetchOk(entry.file);
-    const abc = await scoreToAbc(entry.file, { buffer: () => res.arrayBuffer(), text: () => res.text() });
-    return makeSong(abc, entry, metaById[entry.id]);
-  }));
-  const songs = [];
-  results.forEach((r, i) => {
-    if (r.status === 'fulfilled') songs.push(r.value);
-    else console.warn(`曲目 ${index.scores[i].file} 載入失敗：`, r.reason);
+  const songs = index.scores.map(entry => {
+    const rawMeta = metaById[entry.id] ?? {};
+    const meta = pick(rawMeta) ?? {};
+    return {
+      id: entry.id,
+      file: entry.file,
+      abc: null, // 尚未載入
+      title: meta.title || entry.title || entry.id,
+      genre: meta.genre || '',
+      bpm: meta.bpm || entry.bpm || 100,
+      entry,
+      rawMeta,
+    };
   });
 
   // 本期曲目排前面，其餘依標題排序
   const order = id => { const i = event.setlist.indexOf(id); return i === -1 ? Infinity : i; };
   songs.sort((a, b) => order(a.id) - order(b.id) || a.title.localeCompare(b.title));
   return { songs, event };
+}
+
+// 同一首只下載、轉換一次；同時點兩下也只會跑一次
+const pending = new Map();
+
+/** 確保這首歌的譜已經載入並轉成 ABC，完成後直接把資料補進同一個物件 */
+export function ensureAbc(song) {
+  if (song.abc) return Promise.resolve(song);
+  if (!pending.has(song.id)) {
+    pending.set(song.id, (async () => {
+      const res = await fetchOk(song.file);
+      const abc = await scoreToAbc(song.file, { buffer: () => res.arrayBuffer(), text: () => res.text() });
+      return Object.assign(song, makeSong(abc, song.entry, song.rawMeta));
+    })().finally(() => pending.delete(song.id)));
+  }
+  return pending.get(song.id);
 }

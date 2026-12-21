@@ -146,6 +146,7 @@ const STRINGS = {
   'scores.audioFailed': ['音色載入失敗（可能是網路受限），可以先用下方的和弦循環。', 'The instrument sounds didn\'t load (maybe a network issue). Try the chord looper below.'],
   'scores.loadFailed': ['曲庫載入失敗：{msg}', 'Couldn\'t load the charts: {msg}'],
   'scores.localHint': ['如果是直接雙擊打開 HTML 檔，請改用本機伺服器（見 README.md）。', 'If you opened the HTML file directly, run the local server instead (see README.md).'],
+  'scores.songFailed': ['《{title}》的譜載入失敗，請稍後再試', 'Couldn\'t load “{title}”. Please try again.'],
   'scores.empty': ['scores/ 資料夾裡還沒有任何曲目', 'There are no charts in the scores/ folder yet'],
   'scores.previewTag': ['預覽', 'Preview'],
 

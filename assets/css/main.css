@@ -129,6 +129,8 @@ label.inline { display: inline-flex; align-items: center; gap: 8px; font-size: 1
 .song-tabs button:hover { background: var(--paper-2); }
 .song-tabs button.is-on { border-color: var(--ink); background: var(--paper); font-weight: 600; }
 .song-tabs .g { color: var(--faint); font-size: 12px; margin-left: 6px; }
+.song-tabs button.is-loading { color: var(--faint); cursor: progress; }
+.song-tabs button.is-loading::after { content: " …"; }
 
 .song-head { margin-top: 22px; }
 .song-title { font-family: var(--hand); font-weight: 700; font-size: 44px; line-height: 1.1; margin: 0; }

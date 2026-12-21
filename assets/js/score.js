@@ -3,6 +3,7 @@ import { state, INSTRUMENTS } from './state.js';
 import { extractChart } from './music.js';
 import { getAudioContext } from './audio.js';
 import { showToast } from './ui.js';
+import { ensureAbc } from './data.js';
 import { t, esc } from './i18n.js';
 
 const $ = id => document.getElementById(id);
@@ -158,9 +159,26 @@ async function togglePlayback() {
 }
 
 export function initScore() {
-  $('song-tabs').addEventListener('click', e => {
+  let wanted = null; // 最後一次點的曲目：連點好幾首時，只切到最後那一首
+  $('song-tabs').addEventListener('click', async e => {
     const btn = e.target.closest('[data-song]');
-    if (btn) state.set({ songIndex: parseInt(btn.dataset.song, 10) });
+    if (!btn) return;
+    const idx = parseInt(btn.dataset.song, 10);
+    const song = state.songs[idx];
+    wanted = idx;
+    if (!song.abc) {
+      btn.classList.add('is-loading');
+      try {
+        await ensureAbc(song);
+      } catch (err) {
+        console.error(err);
+        showToast(t('scores.songFailed', { title: song.title }));
+        return;
+      } finally {
+        btn.classList.remove('is-loading');
+      }
+    }
+    if (wanted === idx) state.set({ songIndex: idx });
   });
   document.querySelectorAll('.instrument-btn').forEach(btn =>
     btn.addEventListener('click', () => state.set({ instrument: btn.dataset.instrument }))
