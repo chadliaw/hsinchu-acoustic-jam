@@ -1,153 +1,71 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" class="scroll-smooth">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hsinchu Acoustic Jam｜新竹不插電即興聚會</title>
-  <meta name="description" content="新竹不插電即興聚會：主題式曲目招募、統一 Lead Sheet、互動樂譜、練習小工具與樂理網誌。">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="assets/js/tailwind.config.js"></script>
+  <title>Hsinchu Acoustic Jam</title>
+  <meta name="description" content="新竹不插電即興聚會：統一的 Lead Sheet、可移調的互動樂譜、練習小工具與網誌。An acoustic jam session in Hsinchu, Taiwan.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/main.css">
   <script type="module" src="assets/js/pages/home.js"></script>
 </head>
-<body class="bg-cream text-espresso font-sans antialiased selection:bg-wood/20 selection:text-espresso">
+<body>
   <div id="site-header"></div>
 
-  <!-- 本期聚會（內容來自 data/event.json） -->
-  <section id="hero" class="relative overflow-hidden py-14 sm:py-20 lg:py-24 border-b border-espresso/10">
-    <div class="absolute -top-24 -right-24 w-96 h-96 bg-wood/10 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-forest/10 rounded-full blur-3xl pointer-events-none"></div>
+  <main class="wrap">
+    <!-- 本期聚會（內容來自 data/event.json） -->
+    <div class="staff" aria-hidden="true"></div>
+    <h1 class="title" data-event="volume">&nbsp;</h1>
+    <p class="sub"><span data-i18n="home.sub"></span> · <span data-event="genres"></span></p>
+    <p class="lede" data-i18n="home.intro"></p>
 
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      <div class="max-w-3xl">
-        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest/10 text-forest text-xs sm:text-sm font-semibold tracking-wide mb-5">
-          <span class="w-2 h-2 rounded-full bg-forest animate-pulse"></span>
-          <span data-event="badge">載入中…</span>
-        </span>
+    <dl class="facts">
+      <dt data-i18n="event.when"></dt>
+      <dd><span data-event="date"></span><br><span data-event="time"></span></dd>
+      <dt data-i18n="event.where"></dt>
+      <dd><span data-event="location"></span><br><span class="muted small" data-event="locationNote"></span></dd>
+      <dt data-i18n="event.players"></dt>
+      <dd data-event="capacity"></dd>
+      <dt data-i18n="event.wanted"></dt>
+      <dd data-event="recruiting"></dd>
+      <dt></dt>
+      <dd class="btn-row" style="margin-top:10px">
+        <button class="btn solid" data-open-modal data-i18n="home.signup"></button>
+        <span class="tag" data-event="status"></span>
+      </dd>
+    </dl>
 
-        <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-espresso leading-tight mb-5">
-          有結構的不插電聚會，<br class="hidden sm:inline" />讓每位樂手都安心合奏。
-        </h1>
+    <section class="sec">
+      <h2><span data-i18n="home.setlist"></span><small><a href="scores.html" data-i18n="home.seeCharts"></a></small></h2>
+      <ol class="toc numbered" id="setlist"></ol>
+    </section>
 
-        <p class="text-base sm:text-lg text-espresso/80 leading-relaxed mb-8 max-w-2xl">
-          「<strong>遵守 Lead Sheet 與 Form、輪流伴奏與 Solo、享受彼此的聲音。</strong>」<br />
-          我們不是嚴肅的表演團，也不是毫無章法的吵鬧 Jam。先定好曲目與統一譜面，大家在家輕鬆準備，現場把焦點放在傾聽與音樂對話。
-        </p>
+    <section class="sec">
+      <h2><span data-i18n="home.journal"></span><small><a href="blog.html" data-i18n="home.allPosts"></a></small></h2>
+      <ul class="rows" id="latest-posts"></ul>
+    </section>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          <div class="bg-parchment/80 border border-espresso/10 rounded-2xl p-4 flex items-start gap-3">
-            <div class="p-2 rounded-xl bg-cream text-wood shadow-sm">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            </div>
-            <div>
-              <p class="text-xs text-espresso/60 font-medium">聚會時間</p>
-              <p class="text-sm font-bold text-espresso mt-0.5" data-event="date"></p>
-              <p class="text-xs text-espresso/70" data-event="time"></p>
-            </div>
-          </div>
-          <div class="bg-parchment/80 border border-espresso/10 rounded-2xl p-4 flex items-start gap-3">
-            <div class="p-2 rounded-xl bg-cream text-wood shadow-sm">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            </div>
-            <div>
-              <p class="text-xs text-espresso/60 font-medium">聚會地點</p>
-              <p class="text-sm font-bold text-espresso mt-0.5" data-event="location"></p>
-              <p class="text-xs text-espresso/70" data-event="locationNote"></p>
-            </div>
-          </div>
-          <div class="bg-parchment/80 border border-espresso/10 rounded-2xl p-4 flex items-start gap-3">
-            <div class="p-2 rounded-xl bg-cream text-forest shadow-sm">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            </div>
-            <div>
-              <p class="text-xs text-espresso/60 font-medium">人數上限</p>
-              <p class="text-sm font-bold text-espresso mt-0.5" data-event="capacity"></p>
-              <p class="text-xs text-espresso/70" data-event="capacityNote"></p>
-            </div>
-          </div>
-        </div>
+    <section class="sec">
+      <h2 data-i18n="home.rules"></h2>
+      <ol class="rules">
+        <li><h3 data-i18n="home.rule1.t"></h3><p data-i18n="home.rule1.p"></p></li>
+        <li><h3 data-i18n="home.rule2.t"></h3><p data-i18n="home.rule2.p"></p></li>
+        <li><h3 data-i18n="home.rule3.t"></h3><p data-i18n="home.rule3.p"></p></li>
+        <li><h3 data-i18n="home.rule4.t"></h3><p data-i18n="home.rule4.p"></p></li>
+      </ol>
+    </section>
 
-        <p class="text-sm text-espresso/75 mb-6">🎼 本期曲目：<strong data-event="setlistNames"></strong></p>
-
-        <div class="flex flex-wrap items-center gap-4">
-          <button data-open-modal class="px-7 py-3.5 rounded-full bg-wood hover:bg-wood-dark text-cream font-semibold shadow-md hover:shadow-lg transition-all flex items-center gap-2">
-            <span>前往報名本次聚會</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-          </button>
-          <a href="scores.html" class="px-6 py-3.5 rounded-full bg-transparent hover:bg-parchment text-espresso border border-espresso/20 font-medium transition-all" data-event="setlistCount">先看本期曲譜</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 三大板塊入口 -->
-  <section class="py-14 sm:py-16 border-b border-espresso/10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-5">
-      <a href="scores.html" class="group bg-white rounded-3xl p-6 border border-espresso/10 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-        <div class="w-12 h-12 rounded-2xl bg-wood/15 text-wood-dark flex items-center justify-center text-2xl mb-4">𝄞</div>
-        <h2 class="font-serif text-xl font-bold group-hover:text-wood">樂譜</h2>
-        <p class="text-sm text-espresso/70 mt-2 leading-relaxed">五線譜＋和弦記號的互動 Lead Sheet。C / Bb / Eb 記譜、升降 Key、試聽與和弦循環伴奏。</p>
-      </a>
-      <a href="tools.html" class="group bg-white rounded-3xl p-6 border border-espresso/10 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-        <div class="w-12 h-12 rounded-2xl bg-forest/10 text-forest flex items-center justify-center text-2xl mb-4">◎</div>
-        <h2 class="font-serif text-xl font-bold group-hover:text-wood">小工具</h2>
-        <p class="text-sm text-espresso/70 mt-2 leading-relaxed">五度圈、音階查詢（Melodic Minor、Blues、Altered…）、節拍器，以及精選外部練習工具。</p>
-      </a>
-      <a href="blog.html" class="group bg-white rounded-3xl p-6 border border-espresso/10 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-        <div class="w-12 h-12 rounded-2xl bg-wood/15 text-wood-dark flex items-center justify-center text-2xl mb-4">✎</div>
-        <h2 class="font-serif text-xl font-bold group-hover:text-wood">網誌</h2>
-        <p class="text-sm text-espresso/70 mt-2 leading-relaxed">樂理知識、合奏心法，以及吉他、提琴、鍵盤等各類樂器教學。</p>
-      </a>
-    </div>
-  </section>
-
-  <!-- 最新文章 -->
-  <section class="py-14 sm:py-16 bg-parchment/50 border-b border-espresso/10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-end justify-between mb-6">
-        <h2 class="font-serif text-2xl sm:text-3xl font-bold">最新文章</h2>
-        <a href="blog.html" class="text-sm font-semibold text-wood hover:underline">看全部 →</a>
-      </div>
-      <div id="latest-posts" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
-    </div>
-  </section>
-
-  <!-- 合奏指南與禮儀 -->
-  <section id="guide" class="py-16 sm:py-20">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-2xl mx-auto mb-12">
-        <span class="text-xs font-bold tracking-widest uppercase text-forest">Jam Etiquette & Guide</span>
-        <h2 class="font-serif text-2xl sm:text-4xl font-bold text-espresso mt-1">合奏指南與禮儀</h2>
-        <p class="text-sm sm:text-base text-espresso/75 mt-2">好的 Jam Session 就像一場愉快的對話。遵守以下四個小默契，每個人都能玩得盡興！</p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div class="bg-white rounded-3xl p-6 border border-espresso/10 shadow-sm hover:shadow-md transition-shadow">
-          <div class="w-11 h-11 rounded-2xl bg-forest/10 text-forest flex items-center justify-center font-serif font-bold text-xl mb-4">01</div>
-          <h3 class="font-bold text-lg text-espresso mb-2">Form 與結構意識</h3>
-          <p class="text-sm text-espresso/75 leading-relaxed">心裡隨時數著小節數（例如 12-Bar 或 16-Bar）。即便在伴奏時不確定旋律在哪，只要守住每輪的<strong>第一拍（One）</strong>與和弦轉換，整團就不會散掉。</p>
-        </div>
-        <div class="bg-white rounded-3xl p-6 border border-espresso/10 shadow-sm hover:shadow-md transition-shadow">
-          <div class="w-11 h-11 rounded-2xl bg-wood/15 text-wood-dark flex items-center justify-center font-serif font-bold text-xl mb-4">02</div>
-          <h3 class="font-bold text-lg text-espresso mb-2">輪流機制</h3>
-          <p class="text-sm text-espresso/75 leading-relaxed">基本流程為：<strong>Head In → 輪流 Solo (每人 1–2 輪) → 4-Bar Trading → Head Out</strong>。不想 Solo 也沒關係，微笑搖頭示意下一位即可。</p>
-        </div>
-        <div class="bg-white rounded-3xl p-6 border border-espresso/10 shadow-sm hover:shadow-md transition-shadow">
-          <div class="w-11 h-11 rounded-2xl bg-forest/10 text-forest flex items-center justify-center font-serif font-bold text-xl mb-4">03</div>
-          <h3 class="font-bold text-lg text-espresso mb-2">動態與音量控制</h3>
-          <p class="text-sm text-espresso/75 leading-relaxed">學會「<strong>Leave Space（留白）</strong>」。當別人正在 Solo 時，伴奏樂手主動收小音量、簡化節奏；當輪到你 Solo 時，大家自然會把舞台讓給你。</p>
-        </div>
-        <div class="bg-white rounded-3xl p-6 border border-espresso/10 shadow-sm hover:shadow-md transition-shadow">
-          <div class="w-11 h-11 rounded-2xl bg-wood/15 text-wood-dark flex items-center justify-center font-serif font-bold text-xl mb-4">04</div>
-          <h3 class="font-bold text-lg text-espresso mb-2">眼神與肢體暗示</h3>
-          <p class="text-sm text-espresso/75 leading-relaxed">不插電演奏最迷人的地方就是即時互動。結束 Solo 前 2 小節<strong>看向下一位樂手點頭</strong>；準備回到主旋律時，輕輕<strong>指一下頭頂（Head）</strong>。</p>
-        </div>
-      </div>
-    </div>
-  </section>
+    <section class="sec">
+      <h2 data-i18n="home.contents"></h2>
+      <ul class="toc">
+        <li><a class="t" href="scores.html" data-i18n="nav.scores"></a><span class="dots"></span><span class="desc" data-i18n="home.c.scores"></span></li>
+        <li><a class="t" href="tools.html" data-i18n="nav.tools"></a><span class="dots"></span><span class="desc" data-i18n="home.c.tools"></span></li>
+        <li><a class="t" href="blog.html" data-i18n="nav.blog"></a><span class="dots"></span><span class="desc" data-i18n="home.c.blog"></span></li>
+      </ul>
+    </section>
+  </main>
 
   <div id="site-footer"></div>
 </body>

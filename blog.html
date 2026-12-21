@@ -1,32 +1,26 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" class="scroll-smooth">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>網誌｜Hsinchu Acoustic Jam</title>
-  <meta name="description" content="樂理知識、合奏心法，以及吉他、提琴、鍵盤等各類樂器教學。">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="assets/js/tailwind.config.js"></script>
+  <meta name="i18n-title" content="blog.title">
+  <meta name="description" content="樂理知識、合奏心法，以及吉他、提琴、鍵盤等各類樂器教學。Music theory, playing together and instrument lessons.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/main.css">
   <script type="module" src="assets/js/pages/blog.js"></script>
 </head>
-<body class="bg-cream text-espresso font-sans antialiased selection:bg-wood/20 selection:text-espresso">
+<body>
   <div id="site-header"></div>
 
-  <section class="py-12 sm:py-16">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <span class="text-xs font-bold tracking-widest uppercase text-wood">Journal</span>
-      <h1 class="font-serif text-3xl sm:text-4xl font-bold text-espresso mt-1">網誌</h1>
-      <p class="text-sm sm:text-base text-espresso/75 mt-2 mb-8 max-w-2xl">
-        樂理知識、合奏心法，以及吉他、提琴、鍵盤等各類樂器教學。文章可直接嵌入可播放的樂譜。
-      </p>
-      <div id="category-filter" class="flex flex-wrap gap-2 mb-8"></div>
-      <div id="post-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-    </div>
-  </section>
+  <main class="wrap narrow">
+    <h1 class="title" data-i18n="blog.title"></h1>
+    <p class="lede" data-i18n="blog.intro"></p>
+    <div id="category-filter" class="filter"></div>
+    <ul id="post-list" class="rows" style="border-top:1px solid var(--ink)"></ul>
+  </main>
 
   <div id="site-footer"></div>
 </body>

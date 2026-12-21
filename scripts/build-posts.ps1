@@ -10,6 +10,9 @@
 # summary: 列表上的摘要    ← 省略時取內文第一段
 # ---
 # 檔名以底線開頭（例如 _template.md）的檔案不會出現在網站上。
+#
+# 英文版：檔名加上 .en，例如 la-pompe-basics.en.md 就是 la-pompe-basics.md 的英文版。
+# 只有英文、沒有中文版的文章也可以，同樣用 .en.md 結尾。
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -21,9 +24,9 @@ function Resolve-Category([string]$value) {
   if (-not $value) { return 'other' }
   $v = $value.Trim()
   foreach ($c in $categories) {
-    if ($c.id -ieq $v -or $c.label -eq $v) { return $c.id }
+    if ($c.id -ieq $v -or $c.label -eq $v -or ($c.en -and $c.en.label -ieq $v)) { return $c.id }
   }
-  Write-Warning "未知的分類「$v」，已歸到「其他」。可用的分類：$(($categories | ForEach-Object { $_.label }) -join '、')"
+  Write-Warning "未知的分類「$v」，已歸到「其他」。可用的分類：$(($categories | ForEach-Object { $_.label + '／' + $_.en.label }) -join '、')"
   return 'other'
 }
 
@@ -61,8 +64,11 @@ Get-ChildItem (Join-Path $root 'posts') -Filter '*.md' | Where-Object { -not $_.
     $summary = if ($plain.Length -gt 80) { $plain.Substring(0, 80) + '…' } else { $plain }
   }
 
+  $isEn = $file.BaseName -match '\.en$'
   $posts += [ordered]@{
     slug     = $file.BaseName
+    base     = $file.BaseName -replace '\.en$', ''
+    lang     = if ($isEn) { 'en' } else { 'zh' }
     title    = $title
     category = Resolve-Category $meta['category']
     date     = "$date"

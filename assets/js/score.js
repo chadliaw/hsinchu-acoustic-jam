@@ -3,84 +3,89 @@ import { state, INSTRUMENTS } from './state.js';
 import { extractChart } from './music.js';
 import { getAudioContext } from './audio.js';
 import { showToast } from './ui.js';
+import { t, esc } from './i18n.js';
 
 const $ = id => document.getElementById(id);
-const SECTION_COLORS = ['bg-forest text-cream', 'bg-wood text-cream', 'bg-forest-light text-cream', 'bg-wood-dark text-cream'];
 
 let synth = null;
 let timer = null;
 let playing = false;
 
-export function sectionColor(i) {
-  return SECTION_COLORS[i % SECTION_COLORS.length];
+/** 譜面字體：和弦、標題、段落記號用手寫體，像 Real Book */
+export const ABC_FORMAT = {
+  titlefont: 'Kalam 24', subtitlefont: 'Kalam 16', composerfont: 'Kalam 14',
+  gchordfont: 'Kalam 16', partsfont: 'Kalam 15', tempofont: 'Kalam 14',
+  annotationfont: 'Kalam 13', wordsfont: 'Kalam 13', vocalfont: 'Kalam 13',
+};
+
+/** 手機等窄螢幕：改成一行兩小節，避免整行四小節被縮得太小看不清楚 */
+export const NARROW = 640;
+export function abcLayout(el) {
+  const w = el.clientWidth || 700;
+  return w < NARROW
+    ? { staffwidth: Math.max(260, w - 12), wrap: { minSpacing: 1.6, maxSpacing: 2.6, preferredMeasuresPerLine: 2 } }
+    : {};
 }
 
+/** 和弦格、段落按鈕共用的排練記號（A、B…） */
+export const rehearsal = label => `<span class="rehearsal">${esc(label)}</span>`;
+
 function renderTabs() {
-  $('song-tabs').innerHTML = state.songs.map((song, idx) => {
-    const active = idx === state.songIndex;
-    return `
-      <button data-song="${idx}" class="flex-shrink-0 px-4 py-2.5 rounded-2xl text-sm font-semibold transition-all border ${
-        active ? 'bg-wood text-cream border-wood shadow-sm' : 'bg-cream text-espresso/75 border-espresso/15 hover:bg-parchment'
-      }">
-        ${song.genre ? `<span class="mr-1.5 opacity-80 text-xs">[${song.genre}]</span>` : ''}${song.preview ? '👀 ' : ''}${song.title}
-      </button>`;
-  }).join('');
+  $('song-tabs').innerHTML = state.songs.map((song, idx) => `
+    <button data-song="${idx}" class="${idx === state.songIndex ? 'is-on' : ''}">${
+      song.preview ? `<span class="tag">${t('scores.previewTag')}</span> ` : ''}${esc(song.title)}${
+      song.genre ? `<span class="g">${esc(song.genre)}</span>` : ''}</button>`).join('');
+  $('song-tabs').querySelector('.is-on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 function renderInfo() {
   const song = state.song;
   const chart = extractChart(song.abc);
   $('song-title').textContent = song.title;
-  $('song-subtitle').textContent = [`原調：${song.originalKey}`, song.subtitle].filter(Boolean).join(' ｜ ');
-  $('song-genre').textContent = song.genre;
-  $('song-genre').classList.toggle('hidden', !song.genre);
-  $('song-form').textContent = `${chart.bars.length}-Bar Form`;
-  $('song-bpm-badge').textContent = `建議 ${song.bpm} BPM`;
+  $('song-meta').innerHTML = [
+    t('scores.originalKey', { key: song.originalKey }),
+    song.subtitle, song.genre,
+    t('scores.form', { n: chart.bars.length }),
+    `♩=${song.bpm}`,
+  ].filter(Boolean).map(s => `<span>${esc(s)}</span>`).join('') +
+    (song.reference ? `<a href="${esc(song.reference)}" target="_blank" rel="noopener noreferrer">${t('scores.youtube')}</a>` : '');
+
   $('song-comping-tip').textContent = song.compingTip;
   $('song-solo-tip').textContent = song.soloTip;
   $('song-tips').classList.toggle('hidden', !song.compingTip && !song.soloTip);
   const src = $('song-source');
-  if (src) {
-    src.classList.toggle('hidden', !song.file);
-    if (song.file) { src.href = song.file; src.textContent = `⬇ 下載原始譜檔（${song.file.split('.').pop().toUpperCase()}）`; }
-  }
+  src.classList.toggle('hidden', !song.file);
+  if (song.file) { src.href = song.file; src.textContent = `↓ ${t('scores.download', { ext: song.file.split('.').pop().toUpperCase() })}`; }
 
-  const ref = $('song-reference');
-  ref.classList.toggle('hidden', !song.reference);
-  if (song.reference) ref.href = song.reference;
-
-  // 段落地圖（Form Map）
-  $('form-map').innerHTML = chart.sections.map((s, i) => `
-    <div class="flex-1 min-w-[3.5rem] rounded-xl px-2 py-1.5 text-center ${sectionColor(i)}" style="flex-grow:${s.length}">
-      <div class="text-xs font-bold truncate">${s.label || '—'}</div>
-      <div class="text-[10px] opacity-80">${s.length} 小節</div>
-    </div>`).join('');
+  // 段落地圖：寬度依小節數
+  $('form-map').innerHTML = chart.sections.map(s => `
+    <div style="flex-grow:${s.length}"><b>${esc(s.label || '—')}</b><span>${t('common.bars', { n: s.length })}</span></div>`).join('');
 
   // 移調控制狀態
   $('transpose-display').textContent = state.keyShift > 0 ? `+${state.keyShift}` : `${state.keyShift}`;
-  document.querySelectorAll('.instrument-btn').forEach(btn => {
-    const on = btn.dataset.instrument === state.instrument;
-    btn.className = `instrument-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-      on ? 'bg-forest text-cream' : 'text-espresso/75 hover:bg-parchment'
-    }`;
-  });
+  document.querySelectorAll('.instrument-btn').forEach(btn =>
+    btn.classList.toggle('is-on', btn.dataset.instrument === state.instrument));
   const inst = INSTRUMENTS[state.instrument];
   $('key-summary').innerHTML = state.instrument === 'c'
-    ? `目前調性：<strong>${state.concertKeyName()}</strong>`
-    : `實際發聲：<strong>${state.concertKeyName()}</strong> ｜ ${inst.label} 樂器譜面：<strong>${state.writtenKeyName()}</strong>
-       <span class="text-espresso/50">（${inst.hint}）</span>`;
+    ? t('scores.currentKey', { key: state.concertKeyName() })
+    : t('scores.transposed', {
+      concert: state.concertKeyName(), part: inst.label.replace('b', '♭'),
+      written: state.writtenKeyName(), hint: t(inst.hint),
+    });
 }
 
 function renderScore() {
   if (typeof ABCJS === 'undefined') {
-    $('paper').innerHTML = '<p class="text-sm text-espresso/60 py-8">樂譜渲染引擎（ABCjs）載入中或網路連線受限。</p>';
+    $('paper').innerHTML = `<p class="muted">${t('scores.noEngine')}</p>`;
     return null;
   }
   return ABCJS.renderAbc('paper', state.song.abc, {
     responsive: 'resize',
     visualTranspose: state.visualShift,
     add_classes: true,
-    paddingtop: 10, paddingbottom: 10, paddingleft: 10, paddingright: 10,
+    format: ABC_FORMAT,
+    paddingtop: 10, paddingbottom: 10, paddingleft: 4, paddingright: 4,
+    ...abcLayout($('paper')),
   })[0];
 }
 
@@ -95,9 +100,9 @@ function clearCursor() {
 }
 
 function setPlayingUi(on) {
-  $('play-text').textContent = on ? '停止試聽' : '試聽旋律';
-  $('play-icon').innerHTML = on ? '<rect x="6" y="6" width="12" height="12" rx="1"/>' : '<path d="M8 5v14l11-7z"/>';
-  $('audio-status').classList.toggle('hidden', !on);
+  $('play-text').textContent = t(on ? 'scores.stop' : 'scores.play');
+  $('play-icon').textContent = on ? '■' : '▶';
+  $('play-abc-btn').classList.toggle('is-live', on);
 }
 
 export function stopPlayback() {
@@ -113,7 +118,7 @@ export function stopPlayback() {
 async function togglePlayback() {
   if (playing) return stopPlayback();
   if (typeof ABCJS === 'undefined' || !ABCJS.synth?.supportsAudio()) {
-    showToast('您目前的瀏覽器環境不支援 ABCjs 試聽，請使用下方練習工具！');
+    showToast(t('scores.noAudio'));
     return;
   }
   try {
@@ -147,7 +152,7 @@ async function togglePlayback() {
     timer.start();
   } catch (err) {
     console.warn('ABCjs 音訊播放失敗:', err);
-    showToast('音訊庫載入失敗（可能受限於網路），可先使用下方的練習工具。');
+    showToast(t('scores.audioFailed'));
     stopPlayback();
   }
 }
@@ -167,4 +172,15 @@ export function initScore() {
 
   state.subscribe(() => { stopPlayback(); render(); });
   render();
+
+  // 旋轉手機或調整視窗跨過窄螢幕門檻時，重新排版譜面
+  let narrow = $('paper').clientWidth < NARROW;
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const now = $('paper').clientWidth < NARROW;
+      if (now !== narrow && !playing) { narrow = now; renderScore(); }
+    }, 200);
+  });
 }

@@ -1,5 +1,6 @@
 // 樂理資料：音階（以「級數記號」定義，可正確拼出字母與升降記號）與五度圈。
 import { mod12 } from './music.js';
+import { lang, t } from './i18n.js';
 
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
@@ -41,6 +42,36 @@ export const SCALES = [
   { id: 'whole-tone', name: 'Whole Tone 全音音階', group: '爵士對稱與其他', degrees: ['1', '2', '3', '#4', '#5', 'b7'], chords: '7#5、aug', tip: '只有兩種，夢幻、懸浮感（德布西）。' },
 ];
 
+/** 英文版的音階名稱、分組、適用和弦與提示 */
+const G = { maj: 'Major modes', min: 'Minor family', mel: 'Melodic minor modes', pen: 'Pentatonic & blues', sym: 'Bebop & symmetrical' };
+const SCALES_EN = {
+  major: { name: 'Major (Ionian)', group: G.maj, chords: 'maj7, 6', tip: 'The reference for everything else. Melodies tend to land on the 3rd, 5th and 7th.' },
+  dorian: { name: 'Dorian', group: G.maj, chords: 'm7, m6', tip: 'Minor with a bright major 6th. Common in funk and modal jazz (So What).' },
+  phrygian: { name: 'Phrygian', group: G.maj, chords: 'm7, sus4(b9)', tip: 'The flat 2nd gives it a Spanish, flamenco colour.' },
+  lydian: { name: 'Lydian', group: G.maj, chords: 'maj7#11', tip: 'The #4 makes a major 7th chord float. Very film-score.' },
+  mixolydian: { name: 'Mixolydian', group: G.maj, chords: '7, 9, 13', tip: 'The basic scale for dominant 7th chords. Works in blues, rock and folk.' },
+  aeolian: { name: 'Natural minor (Aeolian)', group: G.maj, chords: 'm7', tip: 'The most common minor sound in pop and rock.' },
+  locrian: { name: 'Locrian', group: G.maj, chords: 'm7b5', tip: 'The scale for the iiø in a minor ii–V–i.' },
+  'harmonic-minor': { name: 'Harmonic minor', group: G.min, chords: 'm(maj7), V7 in minor', tip: 'Essential for gypsy jazz. Use it over the Am sections of Minor Swing (with the G#).' },
+  'melodic-minor': { name: 'Melodic minor (jazz)', group: G.min, chords: 'm6, m(maj7)', tip: 'Same notes up and down in jazz. The best choice over an m6 chord.' },
+  'phrygian-dominant': { name: 'Phrygian dominant', group: G.min, chords: '7b9 (V7 in minor)', tip: 'The 5th mode of harmonic minor. E phrygian dominant over E7 → Am sounds very gypsy.' },
+  'hungarian-minor': { name: 'Hungarian minor', group: G.min, chords: 'm(maj7)', tip: 'Two augmented 2nds: the signature sound of Eastern European and gypsy melodies.' },
+  'lydian-dominant': { name: 'Lydian dominant', group: G.mel, chords: '7#11, 9#11', tip: 'The 4th mode of melodic minor. Good on dominants that don\'t resolve, or tritone subs (Bb7 → A).' },
+  altered: { name: 'Altered (super Locrian)', group: G.mel, chords: '7alt (7b9#9#11b13)', tip: 'The 7th mode of melodic minor. The most tense choice on a resolving dominant: b9, #9, #11 and b13 all at once.' },
+  'locrian-n2': { name: 'Locrian ♮2', group: G.mel, chords: 'm7b5', tip: 'Locrian with a natural 9th. Makes the iiø sound sweeter.' },
+  'major-pentatonic': { name: 'Major pentatonic', group: G.pen, chords: 'major triad, 6, maj7', tip: 'No half steps, so it\'s hard to hit a wrong note. The go-to for folk and country.' },
+  'minor-pentatonic': { name: 'Minor pentatonic', group: G.pen, chords: 'm7, 7 (blues)', tip: 'Most guitarists\' first improvising scale.' },
+  blues: { name: 'Blues scale', group: G.pen, chords: '7 (a whole 12-bar blues)', tip: 'The b5 is the "blue note". Pass through it; don\'t sit on it.' },
+  'major-blues': { name: 'Major blues', group: G.pen, chords: '7, 6', tip: 'Sliding from b3 to 3 is the sweet sound of country blues.' },
+  'bebop-dominant': { name: 'Bebop dominant', group: G.sym, chords: '7', tip: 'An extra passing note (natural 7) puts chord tones on the beat when you run eighth notes down.' },
+  'half-whole': { name: 'Half-whole diminished', group: G.sym, chords: '13b9, 7b9', tip: 'Symmetrical: the fingering repeats every minor 3rd.' },
+  'whole-half': { name: 'Whole-half diminished', group: G.sym, chords: 'dim7', tip: 'Use it over diminished 7th chords.' },
+  'whole-tone': { name: 'Whole tone', group: G.sym, chords: '7#5, aug', tip: 'There are only two of them. Dreamy and floating (Debussy).' },
+};
+
+/** 依目前語言回傳音階的名稱、分組、和弦與提示 */
+export const scaleText = s => (lang === 'en' ? { ...s, ...SCALES_EN[s.id] } : s);
+
 /** 把級數記號轉成 { semis, letterOffset } */
 function parseDegree(deg) {
   const m = /^(bb|b|##|#)?(\d+)$/.exec(deg);
@@ -79,7 +110,12 @@ const INTERVAL_NAMES = {
   4: '完全四度 (11)', '#4': '增四度 (#11)', b5: '減五度', 5: '完全五度', '#5': '增五度', b6: '小六度 (b13)',
   6: '大六度 (13)', b7: '小七度', 7: '大七度',
 };
-export const intervalName = deg => INTERVAL_NAMES[deg] ?? deg;
+const INTERVAL_NAMES_EN = {
+  1: 'Root', b2: 'Minor 2nd (b9)', 2: 'Major 2nd (9)', '#2': 'Augmented 2nd (#9)', b3: 'Minor 3rd', 3: 'Major 3rd',
+  4: 'Perfect 4th (11)', '#4': 'Augmented 4th (#11)', b5: 'Diminished 5th', 5: 'Perfect 5th', '#5': 'Augmented 5th', b6: 'Minor 6th (b13)',
+  6: 'Major 6th (13)', b7: 'Minor 7th', 7: 'Major 7th',
+};
+export const intervalName = deg => (lang === 'en' ? INTERVAL_NAMES_EN : INTERVAL_NAMES)[deg] ?? deg;
 
 // ===== 五度圈 =====
 // 依五度順序排列：大調、關係小調、調號
@@ -102,10 +138,10 @@ const SHARP_ORDER = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
 const FLAT_ORDER = ['B', 'E', 'A', 'D', 'G', 'C', 'F'];
 
 export function keySignatureText(sig) {
-  if (sig === 0) return '無升降記號';
+  if (sig === 0) return t('cof.noSig');
   return sig > 0
-    ? `${sig} 個升記號：${SHARP_ORDER.slice(0, sig).map(n => n + '♯').join(' ')}`
-    : `${-sig} 個降記號：${FLAT_ORDER.slice(0, -sig).map(n => n + '♭').join(' ')}`;
+    ? t('cof.sharps', { n: sig, list: SHARP_ORDER.slice(0, sig).map(n => n + '♯').join(' ') })
+    : t('cof.flats', { n: -sig, list: FLAT_ORDER.slice(0, -sig).map(n => n + '♭').join(' ') });
 }
 
 /** 大調順階和弦（七和弦），回傳 [{ roman, symbol, quality }] */

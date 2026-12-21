@@ -1,55 +1,55 @@
 {
-  "$comment": "小工具目錄。type: native（本站自製，href 指向 tools.html 內的錨點）或 external（外部網站，開新分頁）。新增外部工具只要加一筆 external 即可。",
+  "$comment": "小工具目錄。type: native（本站自製，href 指向 tools.html 內的錨點）或 external（外部網站，開新分頁）。新增外部工具只要加一筆 external 即可。英文版寫在每一筆的 en 裡（沒寫就顯示中文）。",
   "tools": [
     {
       "type": "native",
-      "title": "五度圈互動介面",
+      "title": "五度圈",
       "href": "#circle",
-      "icon": "◎",
-      "description": "點選任一調：調號、順階和弦、常用進行一次看完，還能直接試聽。",
-      "tags": ["樂理", "移調"]
+      "description": "點任一調：調號、順階和弦、常用進行一次看完，還能直接試聽。",
+      "tags": ["樂理", "移調"],
+      "en": { "title": "Circle of fifths", "description": "Pick any key to see its key signature, diatonic chords and common progressions, and hear them.", "tags": ["Theory", "Transposing"] }
     },
     {
       "type": "native",
       "title": "音階查詢",
       "href": "#scales",
-      "icon": "♪",
-      "description": "Melodic Minor、Blues、Altered 等 20+ 種音階，正確拼法＋鍵盤＋吉他指板。",
-      "tags": ["即興", "音階"]
+      "description": "Melodic Minor、Blues、Altered 等二十多種音階，拼法正確，附鍵盤和吉他指板。",
+      "tags": ["即興", "音階"],
+      "en": { "title": "Scale finder", "description": "Over 20 scales including melodic minor, blues and altered, correctly spelled, on keyboard and guitar fretboard.", "tags": ["Improvising", "Scales"] }
     },
     {
       "type": "native",
       "title": "節拍器",
       "href": "#metronome",
-      "icon": "♩",
-      "description": "不飄拍的 Web Audio 節拍器，可一鍵套用本期曲目速度。",
-      "tags": ["節奏"]
+      "description": "不會飄拍的節拍器，可以一鍵套用本期曲目的速度。",
+      "tags": ["節奏"],
+      "en": { "title": "Metronome", "description": "A steady metronome that can jump to the tempo of any tune on the setlist.", "tags": ["Rhythm"] }
     },
     {
       "type": "native",
-      "title": "和弦循環伴奏",
+      "title": "和弦循環",
       "href": "scores.html#looper",
-      "icon": "↻",
-      "description": "讀取樂譜裡的和弦，選段落循環播放，跟著練 Solo 或 Comping。",
-      "tags": ["伴奏", "練習"]
+      "description": "讀取樂譜裡的和弦，選一段循環播放，跟著練 Solo 或伴奏。",
+      "tags": ["伴奏", "練習"],
+      "en": { "title": "Chord looper", "description": "Reads the chords from a chart and loops any section so you can practise soloing or comping.", "tags": ["Comping", "Practice"] }
     },
     {
       "type": "external",
       "title": "音階偵測器",
       "href": "https://claude.ai/artifact/L8KEZ1mvcGWV49gzzV8x2Z",
-      "icon": "🎼",
-      "description": "以 Claude Artifact 製作的音階偵測工具。",
+      "description": "用 Claude Artifact 做的音階偵測工具。",
       "tags": ["音階"],
-      "source": "Claude Artifact"
+      "source": "Claude Artifact",
+      "en": { "title": "Scale detector", "description": "A scale detection tool built as a Claude Artifact.", "tags": ["Scales"] }
     },
     {
       "type": "external",
       "title": "Sound Lab",
       "href": "https://sound-lab-3v3.pages.dev/",
-      "icon": "🎚",
       "description": "節拍器、頻譜、分貝計、調音器與和弦辨識，全部在瀏覽器裡運作，聲音不會上傳。",
       "tags": ["調音", "節奏", "音量"],
-      "source": "sound-lab-3v3.pages.dev"
+      "source": "sound-lab-3v3.pages.dev",
+      "en": { "description": "Metronome, spectrum analyser, decibel meter, tuner and chord detection, all running in your browser. No audio is uploaded.", "tags": ["Tuning", "Rhythm", "Volume"] }
     }
   ]
 }

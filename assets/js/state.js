@@ -2,9 +2,9 @@
 import { parseKey, keyPrefersFlat, keyName, mod12 } from './music.js';
 
 export const INSTRUMENTS = {
-  c: { label: 'C', offset: 0, hint: '吉他、鋼琴、小提琴、長笛、人聲' },
-  bb: { label: 'Bb', offset: 2, hint: '小號、高音/次中音薩克斯風、單簧管' },
-  eb: { label: 'Eb', offset: 9, hint: '中音/上低音薩克斯風' },
+  c: { label: 'C', offset: 0, hint: 'inst.c' },
+  bb: { label: 'Bb', offset: 2, hint: 'inst.bb' },
+  eb: { label: 'Eb', offset: 9, hint: 'inst.eb' }, // hint 是 i18n.js 裡的翻譯 key
 };
 
 const listeners = new Set();

@@ -29,14 +29,24 @@ function Read-MusicXmlFromMxl([string]$path) {
   } finally { $zip.Dispose() }
 }
 
+$majorByFifths = 'Cb', 'Gb', 'Db', 'Ab', 'Eb', 'Bb', 'F', 'C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#'
+$minorByFifths = 'Ab', 'Eb', 'Bb', 'F', 'C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#', 'G#', 'D#', 'A#'
+
 function Get-XmlInfo([string]$xml) {
-  $title = $null; $bpm = $null
+  $title = $null; $bpm = $null; $key = $null
+  if ($xml -match '<fifths>\s*(-?\d+)\s*</fifths>') {
+    $f = [int]$Matches[1]
+    if ($f -ge -7 -and $f -le 7) {
+      $minor = $xml -match '<mode>\s*minor\s*</mode>'
+      $key = if ($minor) { $minorByFifths[$f + 7] + 'm' } else { $majorByFifths[$f + 7] }
+    }
+  }
   foreach ($tag in 'work-title', 'movement-title') {
     if (-not $title -and $xml -match "<$tag>([^<]+)</$tag>") { $title = [System.Net.WebUtility]::HtmlDecode($Matches[1].Trim()) }
   }
   if ($xml -match '<sound[^>]*\stempo="([\d.]+)"') { $bpm = [int][math]::Round([double]$Matches[1]) }
   elseif ($xml -match '<per-minute>([\d.]+)</per-minute>') { $bpm = [int][math]::Round([double]$Matches[1]) }
-  return @{ title = $title; bpm = $bpm }
+  return @{ title = $title; bpm = $bpm; key = $key }
 }
 
 $byId = [ordered]@{}
@@ -53,12 +63,13 @@ Get-ChildItem (Join-Path $root 'scores') -File | Where-Object {
     return
   }
 
-  $info = @{ title = $null; bpm = $null }
+  $info = @{ title = $null; bpm = $null; key = $null }
   try {
     if ($ext -eq '.abc') {
       $abc = [System.IO.File]::ReadAllText($file.FullName, $utf8)
       if ($abc -match '(?m)^T:\s*(.+)$') { $info.title = $Matches[1].Trim() }
       if ($abc -match '(?m)^Q:\s*(?:\d+/\d+=)?(\d+)') { $info.bpm = [int]$Matches[1] }
+      if ($abc -match '(?m)^K:\s*([A-G][#b]?)\s*(m(?:in(?:or)?)?(?![a-z]))?') { $info.key = $Matches[1] + $(if ($Matches[2]) { 'm' } else { '' }) }
     } else {
       $xml = if ($ext -eq '.mxl') { Read-MusicXmlFromMxl $file.FullName } else { [System.IO.File]::ReadAllText($file.FullName, $utf8) }
       if (-not $xml) { throw '找不到 MusicXML 內容' }
@@ -74,6 +85,7 @@ Get-ChildItem (Join-Path $root 'scores') -File | Where-Object {
     ext   = $ext
     title = if ($info.title) { $info.title } else { $file.BaseName }
     bpm   = $info.bpm
+    key   = $info.key
   }
 }
 

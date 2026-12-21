@@ -1,5 +1,5 @@
 {
-  "$comment": "曲目補充資訊（選填）。曲譜本身放在 scores/<id>.mxl 或 .abc，上傳後就會自動出現在網站上；這裡只用來補上曲風、建議速度、練習提示等譜上沒有的資訊。id 要和檔名一致。",
+  "$comment": "曲目補充資訊（選填）。曲譜本身放在 scores/<id>.mxl 或 .abc，上傳後就會自動出現在網站上；這裡只用來補上曲風、建議速度、練習提示等譜上沒有的資訊。id 要和檔名一致。英文版寫在每一筆的 en 裡（沒寫就顯示中文）。",
   "songs": [
     {
       "id": "minor-swing",
@@ -8,38 +8,56 @@
       "bpm": 140,
       "feel": "pompe",
       "reference": "https://www.youtube.com/results?search_query=Minor+Swing+Django+Reinhardt",
-      "compingTip": "練習乾脆俐落的 \"La Pompe\" 節奏刷法：強調第 2、4 拍的悶音與輕快切分，左手手指在刷完和弦後立刻稍微放鬆消音。",
-      "soloTip": "16 小節結構非常對稱（Am6 - Dm6 - E7 - Am6）。建議試著使用 A 和聲小音階（含 G#）或各個和弦的琶音（Arpeggio）營造經典吉普賽風味。"
+      "compingTip": "練習乾脆俐落的 La Pompe 節奏：強調第 2、4 拍的短促和弦，刷完後左手立刻稍微放鬆來消音。",
+      "soloTip": "16 小節結構很對稱（Am6 - Dm6 - E7 - Am6）。可以用 A 和聲小音階（有 G#），或彈每個和弦的琶音，吉普賽味就出來了。",
+      "en": {
+        "subtitle": "A Django Reinhardt classic",
+        "compingTip": "Work on a crisp la pompe: short, punchy chords on beats 2 and 4, then relax the fretting hand right away to mute the strings.",
+        "soloTip": "The 16-bar form is very symmetrical (Am6 – Dm6 – E7 – Am6). Try A harmonic minor (with the G#) or arpeggiate each chord for that gypsy sound."
+      }
     },
     {
       "id": "blues-g",
-      "subtitle": "經典 12 小節藍調暖場",
+      "subtitle": "暖場用的 12 小節藍調",
       "genre": "Blues",
       "bpm": 110,
       "feel": "strum",
       "reference": "https://www.youtube.com/results?search_query=12+bar+blues+in+G+shuffle+backing+track",
-      "compingTip": "採用帶有搖擺感（Swing / Shuffle）的八分音符律動。木吉他可以使用經典的根音＋五音/六音（Boogie Shuffle）反覆推進。",
-      "soloTip": "整首只要用 G 藍調音階（G - Bb - C - Db - D - F）就能非常安全且有味道地即興！每人輪流 2 個 Chorus（24 小節）最過癮。"
+      "compingTip": "用有搖擺感的 Shuffle 八分音符。木吉他可以彈根音加五度／六度的 Boogie 低音反覆推進。",
+      "soloTip": "整首用 G 藍調音階（G - Bb - C - Db - D - F）就很安全也很有味道。每人輪流兩輪（24 小節）剛剛好。",
+      "en": {
+        "subtitle": "A 12-bar blues to warm up",
+        "compingTip": "Swing the eighth notes (shuffle feel). On acoustic guitar, a root–fifth–sixth boogie pattern keeps it moving.",
+        "soloTip": "The G blues scale (G – Bb – C – Db – D – F) works over the whole tune. Two choruses each (24 bars) is a good length."
+      }
     },
     {
       "id": "wagon-wheel",
-      "subtitle": "Old Crow Medicine Show 經典民謠",
+      "subtitle": "Old Crow Medicine Show",
       "genre": "Folk",
       "bpm": 128,
       "feel": "strum",
       "reference": "https://www.youtube.com/results?search_query=Wagon+Wheel+Old+Crow+Medicine+Show",
-      "compingTip": "整首歌從頭到尾都是 I - V - vi - IV / I - V - IV - IV 循環！木吉他維持輕快的 Down-Down-Up-Up-Down-Up 刷扣，並配合 Cajón 營造溫暖行進感。",
-      "soloTip": "因為和弦循環單純，非常適合練習「動態控制」。主旋律與人聲時伴奏要收小；小提琴或口琴 Solo 時再慢慢把氣氛推高。"
+      "compingTip": "從頭到尾都是 I - V - vi - IV / I - V - IV - IV 的循環。木吉他維持「下下上上下上」的輕快刷法，配上 Cajón 會很溫暖。",
+      "soloTip": "和弦很單純，適合練動態。唱主旋律時伴奏收小，小提琴或口琴 Solo 時再慢慢把氣氛推上去。",
+      "en": {
+        "compingTip": "It's I – V – vi – IV / I – V – IV – IV the whole way through. Keep a light down-down-up-up-down-up strum; it sits nicely with a cajón.",
+        "soloTip": "With chords this simple, it's a good tune for practising dynamics. Pull back under the vocal, then build up for the fiddle or harmonica solos."
+      }
     },
     {
       "id": "stand-by-me",
-      "subtitle": "Ben E. King 跨世代流行經典",
+      "subtitle": "Ben E. King",
       "genre": "Pop",
       "bpm": 118,
       "feel": "strum",
       "reference": "https://www.youtube.com/results?search_query=Stand+By+Me+Ben+E+King",
-      "compingTip": "低音聲線（Bassline）是這首歌的靈魂！即使沒有貝斯手，也可以請一把木吉他專心負責低音旋律線，另一把吉他做輕盈的切分伴奏。",
-      "soloTip": "作為壓軸曲目，非常適合在後段加入「4-Bar Trading（每人輪流 Solo 4 小節互相對話）」，讓聚會在充滿默契的互動中結束。"
+      "compingTip": "低音線是這首歌的靈魂。沒有貝斯手的話，請一把吉他專心彈低音線，另一把彈輕的切分伴奏。",
+      "soloTip": "很適合放在最後一首，後段加入四小節輪奏（每人輪流 Solo 四小節），在一來一往中結束。",
+      "en": {
+        "compingTip": "The bass line is the heart of this song. With no bass player, have one guitar play just the bass line while another plays light syncopated chords.",
+        "soloTip": "A good closer. Trade fours near the end so the jam finishes with some back-and-forth."
+      }
     }
   ]
 }

@@ -1,11 +1,11 @@
 [
-  { "id": "theory", "label": "樂理知識" },
-  { "id": "ensemble", "label": "合奏心法" },
-  { "id": "guitar", "label": "吉他" },
-  { "id": "strings", "label": "提琴" },
-  { "id": "keys", "label": "鍵盤" },
-  { "id": "winds", "label": "管樂與口琴" },
-  { "id": "percussion", "label": "打擊與 Cajón" },
-  { "id": "vocal", "label": "人聲" },
-  { "id": "other", "label": "其他" }
+  { "id": "theory", "label": "樂理知識", "en": { "label": "Theory" } },
+  { "id": "ensemble", "label": "合奏心法", "en": { "label": "Playing together" } },
+  { "id": "guitar", "label": "吉他", "en": { "label": "Guitar" } },
+  { "id": "strings", "label": "提琴", "en": { "label": "Strings" } },
+  { "id": "keys", "label": "鍵盤", "en": { "label": "Keys" } },
+  { "id": "winds", "label": "管樂與口琴", "en": { "label": "Winds & harmonica" } },
+  { "id": "percussion", "label": "打擊與 Cajón", "en": { "label": "Percussion & cajón" } },
+  { "id": "vocal", "label": "人聲", "en": { "label": "Voice" } },
+  { "id": "other", "label": "其他", "en": { "label": "Other" } }
 ]

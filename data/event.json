@@ -1,16 +1,22 @@
 {
-  "$comment": "本期聚會公告。每期只要改這個檔案即可，首頁與報名彈窗會自動更新。setlist 填 songs.json 裡的 id。",
+  "$comment": "本期聚會資訊。每期只要改這個檔案，首頁與報名視窗會自動更新。date 用 YYYY-MM-DD（星期幾會自動算）。setlist 填曲目代號（scores/ 裡的檔名）。open 改成 false 會顯示「已額滿」。英文版的文字寫在最下面的 en 裡。",
   "volume": "Vol. 01",
-  "status": "開放報名中",
-  "genres": "Gypsy・Folk・Blues・Pop",
-  "date": "2027/01/10 (日)",
-  "time": "14:00 – 16:30",
+  "open": true,
+  "genres": "Gypsy / Folk / Blues / Pop",
+  "date": "2027-01-10",
+  "start": "14:00",
+  "end": "16:30",
   "location": "新竹市區",
-  "locationNote": "確認成團後群組通知",
-  "capacity": "限額 4 – 6 人",
-  "capacityNote": "保持音量平衡與互動",
+  "locationNote": "成團後在群組公布確切地點",
+  "capacityMin": 4,
+  "capacityMax": 6,
   "minPrepared": 2,
-  "recruiting": "木吉他、Bass、小提琴、口琴、曼陀林、Cajón、人聲",
+  "recruiting": "木吉他、貝斯、小提琴、口琴、曼陀林、Cajón、人聲",
   "formUrl": "https://forms.google.com",
-  "setlist": ["minor-swing", "blues-g", "wagon-wheel", "stand-by-me"]
+  "setlist": ["minor-swing", "blues-g", "wagon-wheel", "stand-by-me"],
+  "en": {
+    "location": "Central Hsinchu",
+    "locationNote": "Exact venue shared in the group chat once we have enough players",
+    "recruiting": "Acoustic guitar, bass, violin, harmonica, mandolin, cajón, vocals"
+  }
 }

@@ -5,25 +5,29 @@
                        "id":  "blues-g",
                        "file":  "scores/blues-g.abc",
                        "title":  "12-Bar Blues in G",
-                       "bpm":  110
+                       "bpm":  110,
+                       "key":  "G"
                    },
                    {
                        "id":  "minor-swing",
                        "file":  "scores/minor-swing.abc",
                        "title":  "Minor Swing",
-                       "bpm":  140
+                       "bpm":  140,
+                       "key":  "Am"
                    },
                    {
                        "id":  "stand-by-me",
                        "file":  "scores/stand-by-me.abc",
                        "title":  "Stand By Me",
-                       "bpm":  118
+                       "bpm":  118,
+                       "key":  "A"
                    },
                    {
                        "id":  "wagon-wheel",
                        "file":  "scores/wagon-wheel.abc",
                        "title":  "Wagon Wheel",
-                       "bpm":  128
+                       "bpm":  128,
+                       "key":  "A"
                    }
                ]
 }

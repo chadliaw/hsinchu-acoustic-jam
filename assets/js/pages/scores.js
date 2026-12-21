@@ -1,29 +1,27 @@
 // 樂譜頁：互動樂譜 + 和弦循環伴奏 + 上傳樂譜預覽
 import { loadData, makeSong } from '../data.js';
 import { state, readUrlState } from '../state.js';
-import { initLayout, fetchJson, showToast } from '../ui.js';
+import { initLayout, fetchJson, showToast, scrollToHash } from '../ui.js';
 import { initScore } from '../score.js';
 import { createChordLooper } from '../chord-looper.js';
 import { scoreToAbc } from '../mxl.js';
 import { extractChart } from '../music.js';
+import { t, esc } from '../i18n.js';
 
 const $ = id => document.getElementById(id);
 initLayout('scores');
 
 try {
   const data = await loadData();
-  if (!data.songs.length) throw new Error('scores/ 資料夾裡還沒有任何曲目');
+  if (!data.songs.length) throw new Error(t('scores.empty'));
   state.songs = data.songs;
   Object.assign(state, readUrlState(data.songs));
   initScore();
   createChordLooper();
+  scrollToHash();
 } catch (err) {
   console.error(err);
-  $('paper').innerHTML = `
-    <p class="text-sm text-espresso/70 py-8 text-center">
-      曲庫載入失敗：${err.message}<br>
-      <span class="text-espresso/50">若是直接雙擊開啟 HTML 檔，請改用本機伺服器（見 README.md）。</span>
-    </p>`;
+  $('paper').innerHTML = `<p>${esc(t('scores.loadFailed', { msg: err.message }))}<br><span class="muted small">${t('scores.localHint')}</span></p>`;
 }
 
 // ===== 上傳樂譜預覽 =====
@@ -37,8 +35,8 @@ let lastName = '';
 async function previewFile(file) {
   const msg = $('upload-message');
   $('upload-result').classList.remove('hidden');
-  msg.className = 'text-sm text-espresso/70';
-  msg.textContent = `正在轉換 ${file.name}…`;
+  msg.className = 'muted';
+  msg.textContent = t('upload.converting', { name: file.name });
   try {
     const abc = await scoreToAbc(file.name, { buffer: () => file.arrayBuffer(), text: () => file.text() });
     const song = { ...makeSong(abc, { id: 'preview', title: file.name }), preview: true, file: null };
@@ -57,23 +55,23 @@ async function previewFile(file) {
     state.set({ songIndex: 0, keyShift: 0 });
 
     const bars = extractChart(abc).bars.length;
-    msg.className = 'text-sm text-forest font-semibold';
-    msg.textContent = `✓ 轉換完成：《${song.title}》，${song.originalKey}，${bars} 小節。`;
+    msg.className = 'ok';
+    msg.textContent = `✓ ${t('upload.done', { title: song.title, key: song.originalKey, bars })}`;
     $('scores').scrollIntoView({ behavior: 'smooth' });
   } catch (err) {
     console.error(err);
-    msg.className = 'text-sm text-red-700 font-semibold';
-    msg.textContent = `✗ 轉換失敗：${err.message}`;
+    msg.className = 'err';
+    msg.textContent = `✗ ${t('upload.failed', { msg: err.message })}`;
   }
 }
 
 $('score-file').addEventListener('change', e => { const f = e.target.files[0]; if (f) previewFile(f); e.target.value = ''; });
 const zone = $('drop-zone');
-zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('border-wood', 'bg-wood/5'); });
-zone.addEventListener('dragleave', () => zone.classList.remove('border-wood', 'bg-wood/5'));
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('over'));
 zone.addEventListener('drop', e => {
   e.preventDefault();
-  zone.classList.remove('border-wood', 'bg-wood/5');
+  zone.classList.remove('over');
   const f = e.dataTransfer.files[0];
   if (f) previewFile(f);
 });
@@ -84,5 +82,5 @@ $('download-abc').addEventListener('click', () => {
   a.download = `${lastName || 'score'}.abc`;
   a.click();
   URL.revokeObjectURL(a.href);
-  showToast('已下載 ABC 檔');
+  showToast(t('upload.downloaded'));
 });

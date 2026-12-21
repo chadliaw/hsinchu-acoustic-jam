@@ -3,15 +3,17 @@
 import { parseKey, keyName } from './music.js';
 import { scoreToAbc } from './mxl.js';
 import { fetchJson } from './ui.js';
+import { pick, t } from './i18n.js';
 
 async function fetchOk(path) {
   const res = await fetch(path, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`無法載入 ${path}（HTTP ${res.status}）`);
+  if (!res.ok) throw new Error(t('common.loadFailed', { path, status: res.status }));
   return res;
 }
 
 /** 把 ABC 與補充資訊合併成網站使用的曲目物件 */
-export function makeSong(abc, entry = {}, meta = {}) {
+export function makeSong(abc, entry = {}, rawMeta = {}) {
+  const meta = pick(rawMeta) ?? {};
   const k = parseKey(abc);
   const field = f => (new RegExp(`^${f}:\\s*(.+)$`, 'm').exec(abc) || [])[1]?.trim();
   const q = /^Q:\s*(?:\d+\/\d+=)?(\d+)/m.exec(abc);

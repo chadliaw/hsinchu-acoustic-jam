@@ -3,44 +3,83 @@
     "categories":  [
                        {
                            "id":  "theory",
-                           "label":  "樂理知識"
+                           "label":  "樂理知識",
+                           "en":  {
+                                      "label":  "Theory"
+                                  }
                        },
                        {
                            "id":  "ensemble",
-                           "label":  "合奏心法"
+                           "label":  "合奏心法",
+                           "en":  {
+                                      "label":  "Playing together"
+                                  }
                        },
                        {
                            "id":  "guitar",
-                           "label":  "吉他"
+                           "label":  "吉他",
+                           "en":  {
+                                      "label":  "Guitar"
+                                  }
                        },
                        {
                            "id":  "strings",
-                           "label":  "提琴"
+                           "label":  "提琴",
+                           "en":  {
+                                      "label":  "Strings"
+                                  }
                        },
                        {
                            "id":  "keys",
-                           "label":  "鍵盤"
+                           "label":  "鍵盤",
+                           "en":  {
+                                      "label":  "Keys"
+                                  }
                        },
                        {
                            "id":  "winds",
-                           "label":  "管樂與口琴"
+                           "label":  "管樂與口琴",
+                           "en":  {
+                                      "label":  "Winds \u0026 harmonica"
+                                  }
                        },
                        {
                            "id":  "percussion",
-                           "label":  "打擊與 Cajón"
+                           "label":  "打擊與 Cajón",
+                           "en":  {
+                                      "label":  "Percussion \u0026 cajón"
+                                  }
                        },
                        {
                            "id":  "vocal",
-                           "label":  "人聲"
+                           "label":  "人聲",
+                           "en":  {
+                                      "label":  "Voice"
+                                  }
                        },
                        {
                            "id":  "other",
-                           "label":  "其他"
+                           "label":  "其他",
+                           "en":  {
+                                      "label":  "Other"
+                                  }
                        }
                    ],
     "posts":  [
                   {
+                      "slug":  "reading-lead-sheets.en",
+                      "base":  "reading-lead-sheets",
+                      "lang":  "en",
+                      "title":  "Reading a lead sheet: melody, chord symbols and form",
+                      "category":  "theory",
+                      "date":  "2026-12-21",
+                      "author":  "Hsinchu Acoustic Jam",
+                      "summary":  "At the jam everyone reads from the same chart. Here\u0027s what each symbol on a lead sheet means, and how to count the form without getting lost."
+                  },
+                  {
                       "slug":  "reading-lead-sheets",
+                      "base":  "reading-lead-sheets",
+                      "lang":  "zh",
                       "title":  "看懂 Lead Sheet：旋律、和弦記號與 Form",
                       "category":  "theory",
                       "date":  "2026-12-21",
@@ -48,7 +87,19 @@
                       "summary":  "Jam 現場大家只看同一張譜。這篇帶你讀懂 Lead Sheet 上的每個符號，以及怎麼數 Form 不迷路。"
                   },
                   {
+                      "slug":  "大提琴如何伴奏",
+                      "base":  "大提琴如何伴奏",
+                      "lang":  "zh",
+                      "title":  "大提琴如何伴奏？",
+                      "category":  "strings",
+                      "date":  "2026-12-21",
+                      "author":  "Hsinchu Acoustic Jam",
+                      "summary":  "大提琴的伴奏方法"
+                  },
+                  {
                       "slug":  "la-pompe-basics",
+                      "base":  "la-pompe-basics",
+                      "lang":  "zh",
                       "title":  "Gypsy Jazz 節奏吉他入門：La Pompe",
                       "category":  "guitar",
                       "date":  "2026-12-21",
@@ -56,12 +107,34 @@
                       "summary":  "Minor Swing 的靈魂在節奏吉他。從右手的下刷、悶音到左手放鬆，三個步驟練出 La Pompe。"
                   },
                   {
+                      "slug":  "first-jam-checklist.en",
+                      "base":  "first-jam-checklist",
+                      "lang":  "en",
+                      "title":  "Your first jam: 8 things to know before you go",
+                      "category":  "ensemble",
+                      "date":  "2026-12-21",
+                      "author":  "Hsinchu Acoustic Jam",
+                      "summary":  "You don\u0027t need to be great. You need to listen and leave room. Tuning, volume and how to hand off a solo, all in one place."
+                  },
+                  {
                       "slug":  "first-jam-checklist",
+                      "base":  "first-jam-checklist",
+                      "lang":  "zh",
                       "title":  "第一次參加 Jam：出發前的 8 個默契",
                       "category":  "ensemble",
                       "date":  "2026-12-21",
                       "author":  "Hsinchu Acoustic Jam",
                       "summary":  "不用很厲害，只要懂得聽、懂得讓。從調音、音量到換人 Solo 的手勢，一次整理給你。"
+                  },
+                  {
+                      "slug":  "la-pompe-basics.en",
+                      "base":  "la-pompe-basics",
+                      "lang":  "en",
+                      "title":  "Gypsy jazz rhythm guitar: la pompe",
+                      "category":  "guitar",
+                      "date":  "2026-12-21",
+                      "author":  "Hsinchu Acoustic Jam",
+                      "summary":  "The heart of Minor Swing is the rhythm guitar. Three steps to la pompe, from right-hand downstrokes and muting to a relaxed left hand."
                   }
               ]
 }

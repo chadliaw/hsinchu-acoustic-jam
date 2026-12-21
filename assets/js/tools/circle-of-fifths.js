@@ -2,16 +2,19 @@
 import { CIRCLE, keySignatureText, diatonicChords } from '../theory.js';
 import { voicing } from '../music.js';
 import { playMidi, getAudioContext, pluck } from '../audio.js';
+import { t } from '../i18n.js';
 
 const CX = 200, CY = 200;
 const R = { outer: 190, mid: 135, inner: 85 };
-const COLORS = { tonic: '#8B5E3C', near: '#3F6051', far: '#F3EDE2', dim: '#C9B79C' };
+// 墨色深淺表示角色：主調最深、順階和弦次之、vii° 淺灰、其餘留白
+const COLORS = { tonic: '#1d1b19', near: '#6b6458', far: '#f3efe6', dim: '#d6cebf' };
+const TEXT = { tonic: '#f3efe6', near: '#f3efe6', far: '#1d1b19', dim: '#1d1b19' };
 
 const PROGRESSIONS = [
-  { name: 'I – V – vi – IV（Pop / Folk）', major: [0, 4, 5, 3] },
-  { name: 'ii – V – I（爵士基本句）', major: [1, 4, 0, 0] },
-  { name: 'I – vi – ii – V（Rhythm Changes）', major: [0, 5, 1, 4] },
-  { name: 'i – iv – V7 – i（小調 / Gypsy）', minor: ['i', 'iv', 'V7', 'i'] },
+  { name: 'cof.p1', major: [0, 4, 5, 3] },
+  { name: 'cof.p2', major: [1, 4, 0, 0] },
+  { name: 'cof.p3', major: [0, 5, 1, 4] },
+  { name: 'cof.p4', minor: ['i', 'iv', 'V7', 'i'] },
 ];
 
 function polar(r, angleDeg) {
@@ -31,13 +34,13 @@ export function initCircleOfFifths(root) {
   let sel = { index: 0, minor: false };
 
   root.innerHTML = `
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+    <div class="cof">
       <div>
-        <svg viewBox="0 0 400 400" class="w-full max-w-md mx-auto select-none" role="img" aria-label="五度圈"></svg>
-        <div class="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-3 text-[11px] text-espresso/65">
-          <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm" style="background:${COLORS.tonic}"></i>主調</span>
-          <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm" style="background:${COLORS.near}"></i>順階和弦（IV、V、ii、iii、vi）</span>
-          <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm" style="background:${COLORS.dim}"></i>vii° 的根音</span>
+        <svg viewBox="0 0 400 400" role="img" aria-label="${t('tools.circle')}"></svg>
+        <div class="legend">
+          <span><i style="background:${COLORS.tonic}"></i>${t('cof.legendTonic')}</span>
+          <span><i style="background:${COLORS.near}"></i>${t('cof.legendNear')}</span>
+          <span><i style="background:${COLORS.dim}"></i>${t('cof.legendDim')}</span>
         </div>
       </div>
       <div data-cof-info></div>
@@ -65,22 +68,21 @@ export function initCircleOfFifths(root) {
       for (const ring of ['major', 'minor']) {
         const [r1, r2] = ring === 'major' ? [R.mid, R.outer] : [R.inner, R.mid];
         const role = roleOf(i, ring);
-        const fill = COLORS[role];
-        const text = role === 'far' || role === 'dim' ? '#2C221E' : '#FAF7F2';
         const label = ring === 'major' ? (k.alt ? `${k.major}/${k.alt}` : k.major) : (k.altMinor ? `${k.minor}/${k.altMinor}` : k.minor);
         const [tx, ty] = polar((r1 + r2) / 2, i * 30);
-        out += `<g data-i="${i}" data-ring="${ring}" class="cursor-pointer" tabindex="0" role="button" aria-label="${label}">
-          <path d="${arc(r1, r2, a0, a1)}" fill="${fill}" stroke="#FAF7F2" stroke-width="2" class="transition-[fill] duration-200 hover:opacity-85"/>
-          <text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" fill="${text}"
-            font-size="${ring === 'major' ? (label.length > 3 ? 13 : 18) : (label.length > 4 ? 10 : 13)}" font-weight="700" pointer-events="none">${pretty(label)}</text>
+        out += `<g data-i="${i}" data-ring="${ring}" tabindex="0" role="button" aria-label="${label}">
+          <path d="${arc(r1, r2, a0, a1)}" fill="${COLORS[role]}" stroke="#1d1b19" stroke-width="1"/>
+          <text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" fill="${TEXT[role]}" font-family="Kalam, serif"
+            font-size="${ring === 'major' ? (label.length > 3 ? 14 : 20) : (label.length > 4 ? 11 : 15)}" font-weight="700" pointer-events="none">${pretty(label)}</text>
         </g>`;
       }
     });
     const k = CIRCLE[sel.index];
     const name = sel.minor ? k.minor : k.major;
-    out += `<circle cx="${CX}" cy="${CY}" r="${R.inner - 4}" fill="#FAF7F2" stroke="#2C221E22"/>
-      <text x="${CX}" y="${CY - 10}" text-anchor="middle" font-family="Playfair Display, serif" font-size="30" font-weight="700" fill="#2C221E">${pretty(name)}</text>
-      <text x="${CX}" y="${CY + 20}" text-anchor="middle" font-size="12" fill="#2C221E99">${sel.minor ? 'minor' : 'major'}</text>`;
+    out += `<circle cx="${CX}" cy="${CY}" r="${R.inner}" fill="#f3efe6" stroke="#1d1b19" stroke-width="2"/>
+      <circle cx="${CX}" cy="${CY}" r="${R.outer}" fill="none" stroke="#1d1b19" stroke-width="2"/>
+      <text x="${CX}" y="${CY - 8}" text-anchor="middle" font-family="Kalam, serif" font-size="34" font-weight="700" fill="#1d1b19">${pretty(name)}</text>
+      <text x="${CX}" y="${CY + 22}" text-anchor="middle" font-family="Kalam, serif" font-size="14" fill="#7d766a">${sel.minor ? 'minor' : 'major'}</text>`;
     svg.innerHTML = out;
   }
 
@@ -105,36 +107,31 @@ export function initCircleOfFifths(root) {
     const progs = PROGRESSIONS.filter(p => (sel.minor ? p.minor : p.major));
 
     info.innerHTML = `
-      <h3 class="font-serif text-2xl font-bold">${pretty(name)}</h3>
-      <p class="text-sm text-espresso/70 mt-1">${keySignatureText(k.sig)} ・ 關係調：${pretty(relative)}</p>
+      <p class="key-name">${pretty(name)}</p>
+      <p class="small muted" style="margin:0">${keySignatureText(k.sig)} · ${t('cof.relative', { key: pretty(relative) })}</p>
 
-      <p class="text-[11px] font-bold uppercase tracking-wider text-espresso/50 mt-5 mb-2">順階和弦（點擊試聽）</p>
-      <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+      <p class="label" style="margin-top:20px">${t('cof.chords')}</p>
+      <div class="chord-row ${chords.length > 7 ? 'eight' : ''}">
         ${chords.map(c => `
-          <button data-chord="${c.play}" class="rounded-xl border px-1 py-2 text-center hover:border-wood hover:bg-wood/10 transition ${c.harmonic ? 'border-dashed border-wood/50 bg-wood/5' : 'border-espresso/15 bg-cream'}">
-            <div class="text-[11px] font-bold text-wood">${c.roman}</div>
-            <div class="${c.symbol.length > 5 ? 'text-xs' : 'text-sm'} font-bold whitespace-nowrap">${pretty(c.symbol)}</div>
+          <button data-chord="${c.play}" class="${c.harmonic ? 'dashed' : ''}">
+            <span class="r">${c.roman}</span><span class="c">${pretty(c.symbol)}</span>
           </button>`).join('')}
       </div>
-      ${sel.minor ? '<p class="text-xs text-espresso/55 mt-2">虛線框 V7 來自和聲小調（升高第 7 音），是小調裡最常用的屬和弦。</p>' : ''}
+      ${sel.minor ? `<p class="small muted" style="margin:6px 0 0">${t('cof.harmonic')}</p>` : ''}
 
-      <p class="text-[11px] font-bold uppercase tracking-wider text-espresso/50 mt-5 mb-2">常用進行</p>
-      <div class="flex flex-col gap-2">
-        ${progs.map((p, i) => {
+      <p class="label" style="margin-top:20px">${t('cof.progressions')}</p>
+      <ul class="prog-list">
+        ${progs.map(p => {
           const seq = sel.minor
             ? p.minor.map(r => chords.find(c => c.roman.replace('ø', '') === r.replace('ø', '')) ?? chords[0])
             : p.major.map(n => chords[n]);
-          return `<button data-prog="${i}" data-seq="${seq.map(c => c.play).join(',')}" class="flex items-center justify-between gap-3 rounded-xl bg-parchment hover:bg-wood/15 px-3 py-2 text-left transition">
-            <span class="text-xs text-espresso/65">${p.name}</span>
-            <span class="text-sm font-bold">${seq.map(c => pretty(c.symbol)).join(' → ')}</span>
-          </button>`;
+          return `<li><button data-seq="${seq.map(c => c.play).join(',')}">
+            <span class="nm">${t(p.name)}</span><span class="seq">${seq.map(c => pretty(c.symbol)).join(' – ')}</span>
+          </button></li>`;
         }).join('')}
-      </div>
+      </ul>
 
-      <p class="text-xs text-espresso/55 mt-5 leading-relaxed">
-        讀圖小訣竅：順時針走一格＝升五度（多一個 ♯）；相鄰的三個大調就是 <strong>IV – I – V</strong>，內圈正下方是它們的關係小調。
-        移調時，整個進行在圈上「旋轉」即可。
-      </p>`;
+      <p class="small muted" style="margin-top:18px">${t('cof.tip')}</p>`;
   }
 
   function render() { drawSvg(); drawInfo(); }
@@ -163,9 +160,9 @@ export function initCircleOfFifths(root) {
       const t0 = ac.currentTime + 0.05;
       progBtn.dataset.seq.split(',').forEach((sym, i) => {
         const v = voicing(sym);
-        const t = t0 + i * 1.1;
-        pluck(ac, t, v.bass, 1, 1.2);
-        v.notes.forEach((n, j) => pluck(ac, t + j * 0.025, n, 0.8, 1.1));
+        const at = t0 + i * 1.1;
+        pluck(ac, at, v.bass, 1, 1.2);
+        v.notes.forEach((n, j) => pluck(ac, at + j * 0.025, n, 0.8, 1.1));
       });
     }
   });

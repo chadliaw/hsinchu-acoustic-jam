@@ -1,0 +1,296 @@
+// 中英文切換。
+// - 語言來源：網址 ?lang=en / ?lang=zh → 上次選擇（localStorage）→ 瀏覽器語言。
+// - 頁面上的固定文字：<span data-i18n="key"></span>（純文字）或 data-i18n-html（含連結、粗體）。
+// - 程式裡的文字：t('key', { 變數 })。
+// - 資料檔（event.json、songs.json、tools.json…）的英文寫在每筆資料的 "en": { … } 裡，用 pick() 取用。
+
+const STORE = 'hsj-lang';
+
+function detect() {
+  const fromUrl = new URLSearchParams(location.search).get('lang');
+  if (fromUrl === 'en' || fromUrl === 'zh') {
+    try { localStorage.setItem(STORE, fromUrl); } catch { /* 無痕模式 */ }
+    return fromUrl;
+  }
+  try {
+    const saved = localStorage.getItem(STORE);
+    if (saved === 'en' || saved === 'zh') return saved;
+  } catch { /* 無痕模式 */ }
+  return (navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+}
+
+export const lang = detect();
+document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+
+export function setLang(next) {
+  try { localStorage.setItem(STORE, next); } catch { /* 無痕模式 */ }
+  // 網址有 #錨點 時直接改 location.href 不會重新載入，所以改用 reload
+  const url = new URL(location.href);
+  url.searchParams.delete('lang');
+  history.replaceState(null, '', url);
+  location.reload();
+}
+
+/** 資料檔的英文覆寫：{ title: '中文', en: { title: 'English' } } → 依目前語言合併 */
+export function pick(obj) {
+  if (!obj || lang === 'zh' || !obj.en) return obj;
+  return { ...obj, ...obj.en };
+}
+
+const STRINGS = {
+  // ===== 共用版面 =====
+  'site.name': ['Hsinchu Acoustic Jam', 'Hsinchu Acoustic Jam'],
+  'site.tagline': ['新竹的不插電 Jam。看同一份譜，輪流伴奏和 Solo。', 'An acoustic jam in Hsinchu. One chart, everyone takes turns comping and soloing.'],
+  'nav.home': ['本期聚會', 'Next jam'],
+  'nav.scores': ['樂譜', 'Charts'],
+  'nav.tools': ['小工具', 'Tools'],
+  'nav.blog': ['網誌', 'Journal'],
+  'nav.signup': ['報名', 'Sign up'],
+  'nav.switch': ['English', '中文'],
+  'footer.credit': ['樂譜以 ABCjs 繪製。', 'Notation rendered with ABCjs.'],
+  'common.close': ['關閉', 'Close'],
+  'common.loading': ['載入中…', 'Loading…'],
+  'common.loadFailed': ['無法載入 {path}（HTTP {status}）', 'Could not load {path} (HTTP {status})'],
+  'common.bars': ['{n} 小節', '{n} bars'],
+  'common.bar': ['小節', 'bar'],
+
+  // ===== 聚會資訊 =====
+  'event.open': ['報名中', 'Open for sign-ups'],
+  'event.closed': ['已額滿', 'Full'],
+  'event.when': ['時間', 'When'],
+  'event.where': ['地點', 'Where'],
+  'event.players': ['人數', 'Players'],
+  'event.wanted': ['招募', 'Wanted'],
+  'event.setlist': ['曲目', 'Setlist'],
+  'event.capacity': ['{min} – {max} 人', '{min} – {max} players'],
+  'event.list': ['、', ', '],
+
+  // ===== 報名彈窗 =====
+  'modal.title': ['報名 {volume}', 'Sign up for {volume}'],
+  'modal.body': [
+    '這次限 {max} 人，讓每個人都輪得到 Solo，音量也比較平衡。報名前請先看過本期 {n} 首曲目的譜，至少準備好其中 {min} 首。',
+    'We cap it at {max} players so everyone gets a solo and the volume stays balanced. Please look through this round\'s {n} charts before signing up, and have at least {min} of them ready.',
+  ],
+  'modal.form': ['填寫報名表 ↗', 'Open the sign-up form ↗'],
+  'modal.charts': ['先去看譜', 'Look at the charts first'],
+
+  // ===== 首頁 =====
+  'home.title': ['首頁', 'Home'],
+  'home.sub': ['新竹不插電即興聚會', 'Acoustic jam session in Hsinchu'],
+  'home.intro': [
+    '大家看同一份 Lead Sheet、照著 Form 走，輪流伴奏和 Solo。不是表演，也不是各彈各的 Jam。',
+    'We read from the same lead sheet, follow the form, and take turns comping and soloing. Not a gig, and not a free-for-all.',
+  ],
+  'home.signup': ['填報名表', 'Sign up'],
+  'home.seeCharts': ['看譜', 'See the charts'],
+  'home.setlist': ['本期曲目', 'Setlist'],
+  'home.journal': ['網誌', 'Journal'],
+  'home.allPosts': ['全部文章 →', 'All posts →'],
+  'home.rules': ['現場怎麼玩', 'How the jam works'],
+  'home.rule1.t': ['照著 Form 走', 'Follow the form'],
+  'home.rule1.p': [
+    '心裡數小節。伴奏時找不到旋律也沒關係，守住每一輪的第一拍和換和弦的位置，整團就不會散。',
+    'Count the bars in your head. If you lose the melody while comping, hold on to beat one and the chord changes, and the band stays together.',
+  ],
+  'home.rule2.t': ['輪流', 'Take turns'],
+  'home.rule2.p': [
+    'Head → 每人 Solo 一到兩輪 → 四小節輪奏 → Head。不想 Solo 就搖頭，下一位接上。',
+    'Head → everyone solos for one or two choruses → trade fours → head. Don\'t want to solo? Shake your head and the next player takes it.',
+  ],
+  'home.rule3.t': ['讓出空間', 'Leave space'],
+  'home.rule3.p': [
+    '別人 Solo 時，伴奏音量放小、彈少一點。輪到你的時候，大家也會讓給你。',
+    'When someone solos, comp quieter and play less. They\'ll do the same for you.',
+  ],
+  'home.rule4.t': ['用眼神溝通', 'Use your eyes'],
+  'home.rule4.p': [
+    'Solo 最後兩小節看向下一位、點個頭。要回主旋律時，指一下頭頂（Head）。',
+    'In the last two bars of your solo, look at the next player and nod. To go back to the head, point at the top of your head.',
+  ],
+  'home.contents': ['目錄', 'Contents'],
+  'home.c.scores': ['可移調、可試聽，和弦可以循環播放', 'Transposable, playable, with a chord looper'],
+  'home.c.tools': ['五度圈、音階查詢、節拍器', 'Circle of fifths, scale finder, metronome'],
+  'home.c.blog': ['樂理、合奏心法、樂器教學', 'Theory, playing together, instrument lessons'],
+
+  // ===== 樂譜頁 =====
+  'scores.title': ['樂譜', 'Charts'],
+  'scores.intro': [
+    '每首都能移調、切換成 Bb / Eb 樂器譜、試聽，也能循環播放和弦來練習。',
+    'Every chart can be transposed, switched to a Bb or Eb part, played back, and looped for practice.',
+  ],
+  'scores.note': [
+    '「樂器」只改譜面，不改聲音；「Key」才會改變整團實際演奏的調。網址會記住設定，可以直接貼到群組。',
+    '“Part” changes only the written notes, not the sound. “Key” changes the key the whole band plays in. The URL keeps your settings, so you can paste it into the group chat.',
+  ],
+  'scores.part': ['樂器', 'Part'],
+  'scores.key': ['Key', 'Key'],
+  'scores.down': ['降半音', 'Down a semitone'],
+  'scores.up': ['升半音', 'Up a semitone'],
+  'scores.reset': ['回到原調', 'Back to the original key'],
+  'scores.play': ['試聽', 'Play'],
+  'scores.stop': ['停止', 'Stop'],
+  'scores.originalKey': ['原調 {key}', 'Original key {key}'],
+  'scores.form': ['{n} 小節', '{n} bars'],
+  'scores.youtube': ['YouTube 參考 ↗', 'YouTube ↗'],
+  'scores.formMap': ['段落', 'Form'],
+  'scores.currentKey': ['目前調性：<b>{key}</b>', 'Key: <b>{key}</b>'],
+  'scores.transposed': [
+    '實際發聲：<b>{concert}</b>　{part} 譜面：<b>{written}</b>（{hint}）',
+    'Sounds in <b>{concert}</b>　{part} part written in <b>{written}</b> ({hint})',
+  ],
+  'scores.download': ['下載原始譜檔（{ext}）', 'Download the source file ({ext})'],
+  'scores.comping': ['伴奏', 'Comping'],
+  'scores.solo': ['Solo 與 Form', 'Soloing and form'],
+  'scores.noEngine': ['樂譜引擎（ABCjs）還沒載入，可能是網路連線受限。', 'The notation engine (ABCjs) hasn\'t loaded. Your connection may be blocking it.'],
+  'scores.noAudio': ['這個瀏覽器不支援試聽，可以改用下方的和弦循環。', 'This browser can\'t play the chart. Try the chord looper below.'],
+  'scores.audioFailed': ['音色載入失敗（可能是網路受限），可以先用下方的和弦循環。', 'The instrument sounds didn\'t load (maybe a network issue). Try the chord looper below.'],
+  'scores.loadFailed': ['曲庫載入失敗：{msg}', 'Couldn\'t load the charts: {msg}'],
+  'scores.localHint': ['如果是直接雙擊打開 HTML 檔，請改用本機伺服器（見 README.md）。', 'If you opened the HTML file directly, run the local server instead (see README.md).'],
+  'scores.empty': ['scores/ 資料夾裡還沒有任何曲目', 'There are no charts in the scores/ folder yet'],
+  'scores.previewTag': ['預覽', 'Preview'],
+
+  'inst.c': ['吉他、鋼琴、小提琴、長笛、人聲', 'guitar, piano, violin, flute, voice'],
+  'inst.bb': ['小號、高音／次中音薩克斯風、單簧管', 'trumpet, soprano/tenor sax, clarinet'],
+  'inst.eb': ['中音／上低音薩克斯風', 'alto/baritone sax'],
+
+  // ===== 和弦循環 =====
+  'looper.title': ['和弦循環', 'Chord looper'],
+  'looper.help': [
+    '跟著上方樂譜的曲目和 Key。點一個小節當起點、再點一個當終點，或直接選段落。',
+    'Follows the chart and key above. Click one bar for the start and another for the end, or pick a section.',
+  ],
+  'looper.whole': ['整首', 'Whole tune'],
+  'looper.pattern': ['伴奏', 'Pattern'],
+  'looper.countIn': ['預備拍', 'Count-in'],
+  'looper.start': ['開始循環', 'Start loop'],
+  'looper.stop': ['停止循環', 'Stop loop'],
+  'looper.counting': ['預備拍 {n} / {total}', 'Count-in {n} / {total}'],
+  'looper.pickEnd': ['起點是第 {start} 小節，再點一個終點小節。', 'Start is bar {start}. Now click the end bar.'],
+  'looper.range': ['循環：第 {start} – {end} 小節', 'Looping bars {start}–{end}'],
+  'looper.pompe': ['La Pompe（吉普賽爵士）', 'La pompe (gypsy jazz)'],
+  'looper.strum': ['民謠／流行刷扣', 'Folk / pop strum'],
+  'looper.pad': ['抒情長音', 'Ballad pads'],
+
+  // ===== 上傳預覽 =====
+  'upload.title': ['新增樂譜', 'Add a chart'],
+  'upload.intro': [
+    '先在這裡預覽轉換結果，確認譜和和弦都對，再上傳到 GitHub。預覽只在你的瀏覽器裡進行，不會上傳任何東西。',
+    'Preview the conversion here first and check the notes and chords, then upload to GitHub. The preview runs in your browser and nothing is uploaded.',
+  ],
+  'upload.drop': ['把檔案拖到這裡，或點一下選擇檔案', 'Drop a file here, or click to choose one'],
+  'upload.formats': ['支援 .mxl、.musicxml、.xml、.abc（MuseScore：檔案 → 匯出 → MusicXML）', 'Accepts .mxl, .musicxml, .xml and .abc (MuseScore: File → Export → MusicXML)'],
+  'upload.step1': ['上方樂譜已切到「預覽」曲目，可以試聽、移調、檢查和弦循環。', 'The chart above now shows the preview. Play it, transpose it and check the chord looper.'],
+  'upload.step2': [
+    '沒問題的話，<a id="upload-link" target="_blank" rel="noopener noreferrer">到 GitHub 的 scores 資料夾上傳原始檔 ↗</a>。檔名用英文小寫和連字號，例如 <code>autumn-leaves.mxl</code>，檔名就是曲目代號。',
+    'If it looks right, <a id="upload-link" target="_blank" rel="noopener noreferrer">upload the original file to the scores folder on GitHub ↗</a>. Use lowercase letters and hyphens, e.g. <code>autumn-leaves.mxl</code>. The file name becomes the chart\'s ID.',
+  ],
+  'upload.step3': [
+    'Commit 後一到兩分鐘，網站就會出現這首曲子。想補上曲風和練習提示，可以在 <code>data/songs.json</code> 加一筆（選填）。',
+    'It appears on the site a minute or two after you commit. To add a genre or practice tips, add an entry to <code>data/songs.json</code> (optional).',
+  ],
+  'upload.showAbc': ['看轉換後的 ABC 文字', 'Show the converted ABC'],
+  'upload.downloadAbc': ['下載 .abc', 'Download .abc'],
+  'upload.converting': ['正在轉換 {name}…', 'Converting {name}…'],
+  'upload.done': ['轉換完成：《{title}》，{key}，{bars} 小節。', 'Converted “{title}”: {key}, {bars} bars.'],
+  'upload.failed': ['轉換失敗：{msg}', 'Conversion failed: {msg}'],
+  'upload.downloaded': ['已下載 ABC 檔', 'ABC file downloaded'],
+
+  // ===== 小工具頁 =====
+  'tools.title': ['小工具', 'Tools'],
+  'tools.intro': [
+    '本站做的練習工具，加上夥伴推薦的外部工具。想推薦工具，在 <code>data/tools.json</code> 加一筆就好。',
+    'Practice tools built for this site, plus outside tools our members recommend. To add one, add an entry to <code>data/tools.json</code>.',
+  ],
+  'tools.native': ['本站', 'On this site'],
+  'tools.external': ['外部 ↗', 'External ↗'],
+  'tools.source': ['來源：{src}', 'From {src}'],
+  'tools.circle': ['五度圈', 'Circle of fifths'],
+  'tools.circleIntro': ['外圈是大調，內圈是關係小調。點一格會切換過去，並播放主和弦。', 'Major keys on the outside, relative minors on the inside. Click a segment to select it and hear the tonic chord.'],
+  'tools.scales': ['音階查詢', 'Scale finder'],
+  'tools.scalesIntro': ['音名照樂理拼寫，例如 A Altered 寫成 B♯ 而不是 C，方便對照五線譜。', 'Notes are spelled correctly, so A altered shows B♯ rather than C and matches what you see on the staff.'],
+  'tools.metronome': ['節拍器', 'Metronome'],
+  'tools.setlistBpm': ['套用本期曲目速度', 'Use a setlist tempo'],
+  'tools.start': ['開始', 'Start'],
+  'tools.stop': ['停止', 'Stop'],
+  'tools.applied': ['已套用：{name}', 'Set to {name}'],
+  'tools.loadFailed': ['曲目資料載入失敗', 'Couldn\'t load the setlist'],
+
+  'cof.legendTonic': ['主調', 'Home key'],
+  'cof.legendNear': ['順階和弦（IV、V、ii、iii、vi）', 'Diatonic chords (IV, V, ii, iii, vi)'],
+  'cof.legendDim': ['vii° 的根音', 'Root of vii°'],
+  'cof.relative': ['關係調：{key}', 'Relative key: {key}'],
+  'cof.chords': ['順階和弦（點一下試聽）', 'Diatonic chords (click to hear)'],
+  'cof.harmonic': ['虛線框的 V7 來自和聲小調（升高第 7 音），是小調裡最常用的屬和弦。', 'The dashed V7 comes from harmonic minor (raised 7th). It\'s the usual dominant chord in a minor key.'],
+  'cof.progressions': ['常用進行', 'Common progressions'],
+  'cof.tip': [
+    '讀圖訣竅：順時針走一格＝升五度（多一個 ♯）。相鄰的三個大調就是 <b>IV – I – V</b>，它們的關係小調在內圈同一個位置。移調時，整個進行在圈上轉動就好。',
+    'Reading the circle: one step clockwise is up a fifth (one more ♯). Three neighbouring major keys are <b>IV – I – V</b>, with their relative minors directly inside. To transpose, rotate the whole progression around the circle.',
+  ],
+  'cof.p1': ['I – V – vi – IV（流行／民謠）', 'I – V – vi – IV (pop / folk)'],
+  'cof.p2': ['ii – V – I（爵士基本句）', 'ii – V – I (the jazz cadence)'],
+  'cof.p3': ['I – vi – ii – V（Rhythm Changes）', 'I – vi – ii – V (rhythm changes)'],
+  'cof.p4': ['i – iv – V7 – i（小調／吉普賽）', 'i – iv – V7 – i (minor / gypsy)'],
+  'cof.noSig': ['沒有升降記號', 'No sharps or flats'],
+  'cof.sharps': ['{n} 個升記號：{list}', '{n} sharp(s): {list}'],
+  'cof.flats': ['{n} 個降記號：{list}', '{n} flat(s): {list}'],
+
+  'sf.root': ['主音', 'Root'],
+  'sf.scale': ['音階', 'Scale'],
+  'sf.names': ['音名', 'Notes'],
+  'sf.degrees': ['級數', 'Degrees'],
+  'sf.play': ['上下行試聽', 'Play up and down'],
+  'sf.chords': ['適用和弦', 'Use over'],
+  'sf.tip': ['即興提示', 'Tip'],
+  'sf.keyboard': ['鍵盤', 'Keyboard'],
+  'sf.fretboard': ['吉他指板（標準調音，點音符可試聽）', 'Guitar fretboard (standard tuning, click a note to hear it)'],
+
+  // ===== 網誌 =====
+  'blog.title': ['網誌', 'Journal'],
+  'blog.intro': [
+    '樂理、合奏心法和各種樂器的教學。文章裡可以放能播放的樂譜。',
+    'Music theory, playing together, and lessons for different instruments. Posts can include playable notation.',
+  ],
+  'blog.all': ['全部', 'All'],
+  'blog.empty': ['這個分類還沒有文章。', 'No posts in this category yet.'],
+  'blog.back': ['← 網誌', '← Journal'],
+  'blog.related': ['同分類文章', 'More in this category'],
+  'blog.notFound': ['找不到這篇文章', 'Post not found'],
+  'blog.loadFailed': ['文章載入失敗', 'Couldn\'t load this post'],
+  'blog.backToList': ['回到網誌列表', 'Back to the journal'],
+  'blog.zhOnly': ['中文', '中文'],
+  'blog.enOnly': ['English', 'English'],
+  'blog.onlyZh': ['', 'This post is only available in Chinese.'],
+  'blog.onlyEn': ['這篇文章只有英文版。', ''],
+};
+
+/** 取字串，{name} 會換成 vars.name */
+export function t(key, vars = {}) {
+  const entry = STRINGS[key];
+  if (!entry) { console.warn('缺少翻譯：', key); return key; }
+  const s = entry[lang === 'en' ? 1 : 0];
+  return s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+}
+
+/** 把頁面上所有 data-i18n / data-i18n-html / data-i18n-title / data-i18n-aria 填上文字 */
+export function applyI18n(root = document) {
+  root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  root.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  root.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  root.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+}
+
+/** 依語言格式化日期：2027-01-10 → 2027年1月10日 星期日 / Sunday, January 10, 2027 */
+export function formatDate(iso, opts = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }) {
+  const d = new Date(`${iso}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'zh-TW', opts).format(d);
+}
+
+/** 把文字放進 HTML 前先跳脫 */
+export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/** 短日期：12.21 */
+export function shortDate(iso) {
+  const m = /^\d{4}-(\d{2})-(\d{2})/.exec(iso);
+  return m ? `${m[1]}.${m[2]}` : iso;
+}

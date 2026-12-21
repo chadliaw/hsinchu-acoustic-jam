@@ -1,175 +1,111 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" class="scroll-smooth">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>樂譜｜Hsinchu Acoustic Jam</title>
-  <meta name="description" content="可移調、可試聽、可循環和弦進行的互動 Lead Sheet。">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="assets/js/tailwind.config.js"></script>
+  <meta name="i18n-title" content="scores.title">
+  <meta name="description" content="可移調、可試聽、可循環和弦的互動 Lead Sheet。Transposable lead sheets with playback and a chord looper.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/abcjs-audio.css">
   <link rel="stylesheet" href="assets/css/main.css">
   <script type="module" src="assets/js/pages/scores.js"></script>
 </head>
-<body class="bg-cream text-espresso font-sans antialiased selection:bg-wood/20 selection:text-espresso">
+<body>
   <div id="site-header"></div>
 
-  <!-- 互動樂譜 -->
-  <section id="scores" class="py-12 sm:py-16 border-b border-espresso/10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+  <main class="wrap">
+    <!-- 互動樂譜 -->
+    <section id="scores">
+      <h1 class="title" data-i18n="scores.title"></h1>
+      <p class="lede" data-i18n="scores.intro"></p>
+      <p class="muted small" style="max-width:40em" data-i18n="scores.note"></p>
+
+      <nav class="song-tabs" id="song-tabs"></nav>
+
+      <div class="song-head split">
         <div>
-          <span class="text-xs font-bold tracking-widest uppercase text-wood">Interactive Lead Sheets</span>
-          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-espresso mt-1">樂譜</h1>
-          <p class="text-sm sm:text-base text-espresso/75 mt-2">
-            五線譜 + 和弦記號，支援<strong>管樂記譜（C / Bb / Eb）</strong>、<strong>升降 Key</strong>、試聽與和弦循環。
-          </p>
+          <h2 id="song-title" class="song-title">&nbsp;</h2>
+          <p id="song-meta" class="song-meta"></p>
         </div>
-        <div class="text-xs text-espresso/60 bg-parchment px-3.5 py-2 rounded-xl border border-espresso/10 max-w-sm">
-          💡 「樂器」只改譜面、不改聲音；「Key」才會改變全團實際演奏的調。網址會記住你的設定，可直接分享到群組。
+        <div class="controls">
+          <div class="seg">
+            <span class="seg-label" data-i18n="scores.part"></span>
+            <button data-instrument="c" class="instrument-btn">C</button>
+            <button data-instrument="bb" class="instrument-btn">B♭</button>
+            <button data-instrument="eb" class="instrument-btn">E♭</button>
+          </div>
+          <div class="seg">
+            <span class="seg-label" data-i18n="scores.key"></span>
+            <button id="transpose-down" data-i18n-title="scores.down" data-i18n-aria="scores.down">−</button>
+            <button id="transpose-reset" data-i18n-title="scores.reset" data-i18n-aria="scores.reset"><output id="transpose-display">0</output></button>
+            <button id="transpose-up" data-i18n-title="scores.up" data-i18n-aria="scores.up">+</button>
+          </div>
+          <button id="play-abc-btn" class="btn solid"><span id="play-icon">▶</span> <span id="play-text" data-i18n="scores.play"></span></button>
         </div>
       </div>
 
-      <div class="flex overflow-x-auto no-scrollbar gap-2.5 pb-4 mb-2" id="song-tabs"></div>
+      <p id="key-summary" class="key-summary"></p>
+      <p class="label" style="margin:14px 0 0" data-i18n="scores.formMap"></p>
+      <div id="form-map" class="formmap"></div>
 
-      <div class="bg-white rounded-3xl shadow-sm border border-espresso/10 overflow-hidden">
-        <div class="bg-parchment/70 border-b border-espresso/10 p-5 sm:p-6">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-            <div>
-              <div class="flex flex-wrap items-center gap-2 mb-2">
-                <span id="song-genre" class="px-2.5 py-0.5 rounded-full bg-forest text-cream text-xs font-semibold"></span>
-                <span id="song-form" class="px-2.5 py-0.5 rounded-full bg-wood/15 text-wood-dark text-xs font-semibold"></span>
-                <span id="song-bpm-badge" class="px-2.5 py-0.5 rounded-full bg-cream border border-espresso/15 text-espresso/80 text-xs font-medium"></span>
-                <a id="song-reference" target="_blank" rel="noopener noreferrer" class="hidden px-2.5 py-0.5 rounded-full bg-cream border border-espresso/15 text-espresso/80 hover:text-wood text-xs font-medium">▶ YouTube 參考</a>
-              </div>
-              <h2 id="song-title" class="font-serif text-2xl sm:text-3xl font-bold text-espresso">載入中…</h2>
-              <p id="song-subtitle" class="text-sm text-espresso/70 mt-1"></p>
-            </div>
+      <div class="paper"><div id="paper"></div></div>
+      <p class="source-link"><a id="song-source" class="hidden muted" download></a></p>
 
-            <div class="flex flex-wrap items-center gap-3">
-              <div class="flex items-center bg-cream rounded-2xl p-1 border border-espresso/15 shadow-sm">
-                <span class="text-xs font-semibold text-espresso/60 px-2.5">樂器</span>
-                <button data-instrument="c" class="instrument-btn px-3 py-1.5 rounded-xl text-xs font-bold">C</button>
-                <button data-instrument="bb" class="instrument-btn px-3 py-1.5 rounded-xl text-xs font-bold">Bb</button>
-                <button data-instrument="eb" class="instrument-btn px-3 py-1.5 rounded-xl text-xs font-bold">Eb</button>
-              </div>
-              <div class="flex items-center bg-cream rounded-2xl p-1 border border-espresso/15 shadow-sm">
-                <span class="text-xs font-semibold text-espresso/60 px-2.5">Key</span>
-                <button id="transpose-down" class="w-7 h-7 rounded-lg hover:bg-parchment flex items-center justify-center font-bold text-espresso" title="降半音">−</button>
-                <button id="transpose-reset" class="text-xs font-bold w-8 text-center text-wood hover:underline" title="回到原調"><span id="transpose-display">0</span></button>
-                <button id="transpose-up" class="w-7 h-7 rounded-lg hover:bg-parchment flex items-center justify-center font-bold text-espresso" title="升半音">+</button>
-              </div>
-              <button id="play-abc-btn" class="px-4 py-2.5 rounded-2xl bg-wood hover:bg-wood-dark text-cream text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-sm transition-all">
-                <svg id="play-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                <span id="play-text">試聽旋律</span>
-              </button>
-            </div>
-          </div>
-
-          <p id="key-summary" class="mt-3 text-xs text-espresso/75"></p>
-          <div id="audio-status" class="hidden mt-3 text-xs text-forest bg-forest/10 px-3 py-1.5 rounded-lg inline-flex items-center gap-2">
-            <span>♪ 正在播放 MIDI 預覽音檔...</span>
-          </div>
-
-          <div class="mt-4">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-espresso/50 mb-1.5">Form 段落地圖</p>
-            <div id="form-map" class="flex gap-1.5"></div>
-          </div>
-        </div>
-
-        <div class="p-4 sm:p-8 bg-white overflow-x-auto">
-          <div id="paper" class="min-h-[220px] flex items-center justify-center"></div>
-        </div>
-
-        <div class="px-5 sm:px-8 pb-4 -mt-2 text-right">
-          <a id="song-source" class="hidden text-xs text-espresso/55 hover:text-wood" download></a>
-        </div>
-
-        <div id="song-tips" class="bg-parchment/40 border-t border-espresso/10 p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-cream rounded-2xl p-4 border border-espresso/10">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-wood mb-1.5">伴奏與律動提示 (Comping)</h3>
-            <p id="song-comping-tip" class="text-sm text-espresso/80 leading-relaxed"></p>
-          </div>
-          <div class="bg-cream rounded-2xl p-4 border border-espresso/10">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-forest mb-1.5">即興與結構建議 (Solo & Form)</h3>
-            <p id="song-solo-tip" class="text-sm text-espresso/80 leading-relaxed"></p>
-          </div>
-        </div>
+      <div id="song-tips" class="tips cols-2">
+        <div><h3 data-i18n="scores.comping"></h3><p id="song-comping-tip"></p></div>
+        <div><h3 data-i18n="scores.solo"></h3><p id="song-solo-tip"></p></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 和弦循環伴奏 -->
-  <section id="looper" class="py-12 sm:py-16 bg-parchment/50">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="bg-cream rounded-3xl shadow-md border border-espresso/10 p-6 sm:p-7">
-        <div class="flex items-start justify-between gap-3 mb-1">
-          <h2 class="font-bold text-lg text-espresso">和弦循環伴奏（Chord Looper）</h2>
-          <span id="loop-status" class="text-xs font-semibold text-forest"></span>
-        </div>
-        <p class="text-xs text-espresso/60 mb-4"><span id="loop-song"></span> ・ 跟著上方樂譜的曲目與移調。點兩下小節可自訂循環範圍，或直接選段落。</p>
+    <!-- 和弦循環 -->
+    <section id="looper" class="sec">
+      <h2><span data-i18n="looper.title"></span><small id="loop-status" class="hand"></small></h2>
+      <p class="small"><span id="loop-song" class="hand"></span><br><span class="muted" data-i18n="looper.help"></span></p>
 
-        <div id="loop-sections" class="flex flex-wrap gap-2 mb-4"></div>
-        <div id="loop-grid" class="grid grid-cols-4 gap-2 pt-2 mb-2"></div>
-        <p id="loop-range" class="text-xs text-espresso/60 mb-5"></p>
+      <div id="loop-sections" class="btn-row"></div>
+      <div id="loop-grid" class="chart-grid"></div>
+      <p id="loop-range" class="muted small" style="margin:0"></p>
 
-        <div class="flex flex-col sm:flex-row sm:items-center gap-4 pt-4 border-t border-espresso/10">
-          <label class="flex items-center gap-2 text-xs font-semibold text-espresso/70">
-            伴奏
-            <select id="loop-pattern" class="bg-parchment border border-espresso/15 rounded-xl px-2 py-1.5 text-xs font-semibold"></select>
-          </label>
-          <label class="flex-1 flex items-center gap-3 text-xs font-semibold text-espresso/70">
-            <span class="whitespace-nowrap"><span id="loop-bpm-value" class="tabular-nums">120</span> BPM</span>
-            <input id="loop-bpm" type="range" min="40" max="240" value="120" class="w-full custom-range">
-          </label>
-          <label class="flex items-center gap-1.5 text-xs font-semibold text-espresso/70 whitespace-nowrap">
-            <input id="loop-countin" type="checkbox" checked class="accent-wood"> 預備拍
-          </label>
-          <button id="loop-toggle" class="px-6 py-2.5 rounded-full bg-wood hover:bg-wood-dark text-cream font-semibold shadow-sm transition-all whitespace-nowrap">
-            <span id="loop-toggle-text">開始循環</span>
-          </button>
-        </div>
+      <div class="looper-controls">
+        <label class="inline"><span data-i18n="looper.pattern"></span> <select id="loop-pattern"></select></label>
+        <label class="bpm"><output id="loop-bpm-value">120</output> BPM <input id="loop-bpm" type="range" min="40" max="240" value="120"></label>
+        <label class="inline"><input id="loop-countin" type="checkbox" checked> <span data-i18n="looper.countIn"></span></label>
+        <button id="loop-toggle" class="btn solid"><span id="loop-toggle-text" data-i18n="looper.start"></span></button>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 上傳樂譜預覽 -->
-  <section id="upload" class="py-12 sm:py-16 border-b border-espresso/10 scroll-mt-16">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="bg-white rounded-3xl shadow-sm border border-espresso/10 p-6 sm:p-7">
-        <h2 class="font-bold text-lg text-espresso">新增樂譜（MXL / MusicXML / ABC）</h2>
-        <p class="text-sm text-espresso/70 mt-1 mb-5">
-          先在這裡預覽轉換結果，確認五線譜和和弦都正確，再上傳到 GitHub。預覽只在你的瀏覽器裡進行，不會上傳任何東西。
-        </p>
+    <!-- 上傳樂譜預覽 -->
+    <section id="upload" class="sec">
+      <h2 data-i18n="upload.title"></h2>
+      <p class="small" data-i18n="upload.intro"></p>
 
-        <label id="drop-zone" class="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-espresso/20 rounded-2xl p-8 text-center cursor-pointer hover:border-wood hover:bg-wood/5 transition">
-          <span class="text-3xl">𝄞</span>
-          <span class="text-sm font-semibold">拖曳檔案到這裡，或點擊選擇檔案</span>
-          <span class="text-xs text-espresso/55">支援 .mxl、.musicxml、.xml、.abc（MuseScore：檔案 → 匯出 → MusicXML）</span>
-          <input id="score-file" type="file" accept=".mxl,.musicxml,.xml,.abc" class="hidden">
-        </label>
+      <label id="drop-zone" class="dropzone">
+        <span class="clef" aria-hidden="true">𝄞</span>
+        <span data-i18n="upload.drop"></span>
+        <span class="muted small" data-i18n="upload.formats"></span>
+        <input id="score-file" type="file" accept=".mxl,.musicxml,.xml,.abc" hidden>
+      </label>
 
-        <div id="upload-result" class="hidden mt-5 space-y-4">
-          <p id="upload-message" class="text-sm"></p>
-          <ol class="text-sm text-espresso/75 list-decimal pl-5 space-y-1">
-            <li>上方樂譜已切換到「👀 預覽」曲目，可以試聽、移調、看和弦循環是否正確。</li>
-            <li>確認沒問題後，<a id="upload-link" target="_blank" rel="noopener noreferrer" class="text-wood font-semibold underline">到 GitHub 的 scores 資料夾上傳原始檔</a>（檔名請用英文小寫與連字號，例如 <code class="text-xs bg-parchment px-1 rounded">autumn-leaves.mxl</code>，檔名就是曲目代號）。</li>
-            <li>Commit 後約 1～2 分鐘，網站就會出現這首曲目。想補上曲風、練習提示，可在 <code class="text-xs bg-parchment px-1 rounded">data/songs.json</code> 加一筆（選填）。</li>
-          </ol>
-          <details class="text-sm">
-            <summary class="cursor-pointer text-espresso/70 hover:text-wood">查看轉換後的 ABC 文字</summary>
-            <textarea id="upload-abc" readonly class="mt-2 w-full h-48 font-mono text-xs bg-parchment/60 border border-espresso/10 rounded-xl p-3"></textarea>
-            <button id="download-abc" class="mt-2 px-3 py-1.5 rounded-xl bg-parchment hover:bg-wood/15 text-xs font-semibold border border-espresso/10">下載 .abc</button>
-          </details>
-        </div>
+      <div id="upload-result" class="hidden" style="margin-top:16px">
+        <p id="upload-message"></p>
+        <ol class="steps">
+          <li data-i18n="upload.step1"></li>
+          <li data-i18n-html="upload.step2"></li>
+          <li data-i18n-html="upload.step3"></li>
+        </ol>
+        <details>
+          <summary data-i18n="upload.showAbc"></summary>
+          <textarea id="upload-abc" readonly rows="10" style="margin-top:8px"></textarea>
+          <button id="download-abc" class="btn sm" style="margin-top:6px" data-i18n="upload.downloadAbc"></button>
+        </details>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
   <div id="site-footer"></div>
 </body>

@@ -1,14 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" class="scroll-smooth">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>網誌｜Hsinchu Acoustic Jam</title>
-  <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
-  <script src="assets/js/tailwind.config.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
   <!-- Markdown 轉換 + 安全過濾 + 樂譜 -->
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
@@ -17,25 +15,25 @@
   <link rel="stylesheet" href="assets/css/main.css">
   <script type="module" src="assets/js/pages/post.js"></script>
 </head>
-<body class="bg-cream text-espresso font-sans antialiased selection:bg-wood/20 selection:text-espresso">
+<body>
   <div id="site-header"></div>
 
-  <article class="py-12 sm:py-16">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6">
-      <a href="blog.html" class="text-sm text-espresso/60 hover:text-wood">← 網誌</a>
-      <div class="flex items-center gap-2 text-xs mt-6 mb-3">
-        <a id="post-category" class="px-2.5 py-0.5 rounded-full bg-forest/10 text-forest font-semibold" href="blog.html"></a>
-        <span id="post-meta" class="text-espresso/50"></span>
-      </div>
-      <h1 id="post-title" class="font-serif text-3xl sm:text-4xl font-bold text-espresso leading-tight mb-8">載入中…</h1>
-      <div id="post-body" class="prose prose-stone max-w-none prose-headings:font-bold prose-a:text-wood prose-strong:text-espresso prose-table:text-sm"></div>
+  <main class="wrap narrow">
+    <article>
+      <header class="post-head">
+        <a href="blog.html" class="small muted" data-i18n="blog.back"></a>
+        <p class="meta" style="margin-top:18px"><a id="post-category" href="blog.html"></a><span id="post-meta"></span></p>
+        <h1 id="post-title">&nbsp;</h1>
+        <p id="other-lang" class="other-lang hidden"></p>
+      </header>
+      <div id="post-body" class="prose"></div>
+    </article>
 
-      <aside id="related" class="hidden mt-12 pt-6 border-t border-espresso/10">
-        <p class="text-xs font-bold uppercase tracking-wider text-espresso/50 mb-2">同分類文章</p>
-        <div id="related-list"></div>
-      </aside>
-    </div>
-  </article>
+    <aside id="related" class="sec hidden">
+      <h2 data-i18n="blog.related"></h2>
+      <ul id="related-list" class="rows"></ul>
+    </aside>
+  </main>
 
   <div id="site-footer"></div>
 </body>

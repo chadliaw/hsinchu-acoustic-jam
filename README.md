@@ -1,6 +1,7 @@
 # Hsinchu Acoustic Jam｜新竹不插電即興聚會
 
 純靜態網站（HTML + ES Modules + JSON + ABC Notation），不需要建置流程，直接部署到 GitHub Pages。
+外觀是 Real Book 樂譜本風格（米黃紙、黑墨、手寫標題），支援中文／英文切換與手機、平板閱讀。
 
 ## 網站結構
 
@@ -21,10 +22,11 @@
 │  ├─ blog-categories.json ← 網誌分類
 │  └─ posts.json      ← 網誌索引（自動產生，勿手動編輯）
 ├─ scores/            ← 每首歌的譜：.mxl / .musicxml / .abc
-├─ posts/*.md         ← 網誌文章（Markdown）
+├─ posts/*.md         ← 網誌文章（Markdown；英文版是 *.en.md）
 ├─ assets/
-│  ├─ css/main.css
+│  ├─ css/main.css    ← 全站樣式（顏色、字體都在最上面的 :root）
 │  └─ js/
+│     ├─ i18n.js      ← 中英文切換與介面文字（兩種語言並排寫在一起）
 │     ├─ pages/       ← 每一頁的進入點
 │     ├─ tools/       ← 五度圈、音階查詢
 │     ├─ music.js     ← 和弦解析、移調、從 ABC 抽出和弦與段落
@@ -53,7 +55,28 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
 ## 常見維護工作
 
 ### 更新本期聚會
-編輯 `data/event.json`：日期、地點、報名表 `formUrl`、`setlist`（填曲目代號，也就是 scores/ 裡的檔名）。首頁與報名彈窗會自動更新。
+編輯 `data/event.json`，首頁與報名視窗會自動更新：
+
+| 欄位 | 說明 |
+| --- | --- |
+| `volume` | 期數，例如 `Vol. 02` |
+| `open` | `true` 顯示「報名中」，`false` 顯示「已額滿」 |
+| `date` | 日期，格式 `2027-02-14`（星期幾會自動算，中英文各自顯示） |
+| `start` / `end` | 開始與結束時間 |
+| `location` / `locationNote` | 地點與補充說明 |
+| `capacityMin` / `capacityMax` | 人數下限與上限 |
+| `minPrepared` | 至少要準備幾首 |
+| `recruiting` | 招募的樂器 |
+| `formUrl` | 報名表網址 |
+| `setlist` | 本期曲目代號（也就是 scores/ 裡的檔名） |
+| `en` | 英文版的文字，例如 `"en": { "location": "Central Hsinchu" }` |
+
+### 中英文版
+- 網站右上角可以切換中文／English，會記住上次的選擇。第一次來的人依瀏覽器語言決定。
+- 分享英文版：網址後面加 `?lang=en`，例如 `https://chadliaw.github.io/hsinchu-acoustic-jam/?lang=en`。
+- **資料檔**（`event.json`、`songs.json`、`tools.json`、`blog-categories.json`）的英文寫在每一筆的 `"en": { … }` 裡，欄位名稱和中文一樣。沒寫英文的欄位，英文版會顯示中文。
+- **網誌**：見下方「英文文章」。
+- **介面上的固定文字**（按鈕、標題、說明）在 `assets/js/i18n.js`，每一行是 `'key': ['中文', 'English']`。
 
 ### 新增一首曲目（上傳 MXL 就好）
 1. 在 MuseScore（或 Finale、Sibelius、Dorico）完成 Lead Sheet：旋律＋**和弦記號（Chord Symbol）**，段落用**排練記號（Rehearsal Mark）** A、B…。
@@ -61,7 +84,7 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
 3. （建議）先到網站樂譜頁最下方的「新增樂譜」區塊拖曳檔案預覽，確認五線譜與和弦正確。
 4. 到 GitHub 的 `scores/` 資料夾 → **Add file → Upload files** 上傳。檔名用英文小寫與連字號，例如 `autumn-leaves.mxl`（檔名就是曲目代號，用於 `event.json` 的 setlist 與網址）。
 5. Commit 後約 1～2 分鐘就會出現在網站上。曲名、調性、拍號、速度都從譜檔讀取。
-6. （選填）在 `data/songs.json` 加一筆同 id 的資料，補上曲風、建議速度、伴奏型態（`feel`：`pompe` / `strum` / `pad`）、YouTube 參考、練習提示。
+6. （選填）在 `data/songs.json` 加一筆同 id 的資料，補上曲風、建議速度、伴奏型態（`feel`：`pompe` / `strum` / `pad`）、YouTube 參考、練習提示。英文的提示寫在那一筆的 `"en": { "compingTip": "…", "soloTip": "…" }`。
 
 **MXL 轉換支援**：調號、拍號、速度、高音／低音譜號、臨時記號、附點、三連音等連音、延音線、和聲音、和弦記號（含 b9、#11、轉位低音）、排練記號 → 段落、反覆記號與 1./2. 房、終止線、文字標示、弱起小節、曲中換調。
 **不支援／會略過**：只取第一個樂器的第一個聲部（多聲部、鋼琴左手會略過）、歌詞、力度、倚音。移調樂器（例如 Bb 單簧管分譜）請匯出**音樂會音高（Concert Pitch）**版本。
@@ -89,7 +112,7 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
 > ⚠️ 版權提醒：仍在版權保護期的歌曲，建議只放和弦進行與結構（或很短的動機），完整旋律請連到官方影音。
 
 ### 新增外部小工具
-在 `data/tools.json` 加一筆 `"type": "external"`，填 `title`、`href`、`description`、`tags`、`source`。
+在 `data/tools.json` 加一筆 `"type": "external"`，填 `title`、`href`、`description`、`tags`、`source`，英文寫在 `"en": { "title": …, "description": …, "tags": [ … ] }`。
 
 ### 寫一篇網誌（只要一個 .md 檔）
 1. 在 GitHub 網頁進到 `posts/` 資料夾 → **Add file → Create new file**（或 Upload files 上傳寫好的 .md）。
@@ -107,7 +130,7 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
    內文從這裡開始……
    ```
    - 全部欄位都可省略：沒寫 `title` 會用內文第一個 `# 標題`；沒寫 `summary` 會取第一段；沒寫 `date` 用上傳日期；沒寫 `category` 歸到「其他」。
-   - `category` 可寫：樂理知識、合奏心法、吉他、提琴、鍵盤、管樂與口琴、打擊與 Cajón、人聲、其他（分類清單在 `data/blog-categories.json`）。
+   - `category` 可寫：樂理知識、合奏心法、吉他、提琴、鍵盤、管樂與口琴、打擊與 Cajón、人聲、其他（分類清單在 `data/blog-categories.json`；英文名稱如 `Guitar`、`Strings` 也可以）。
 4. Commit 後約 1～2 分鐘，網站會自動把新文章加進列表。`data/posts.json` 是自動產生的，**不需要手動編輯**。
 5. 文章裡可以直接插入樂譜：
    ````
@@ -119,6 +142,11 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
    "C"C E G c |]
    ```
    ````
+
+### 英文文章
+- 檔名加上 `.en`：`la-pompe-basics.en.md` 就是 `la-pompe-basics.md` 的英文版。兩篇會自動配對，文章頁上會出現「Read in English → / 閱讀中文版 →」的連結。
+- 英文版網誌列表會顯示英文版；沒有英文版的文章照樣列出，旁邊標「中文」。中文版列表也一樣。
+- 只有英文、沒有中文版的文章，也用 `.en.md` 結尾即可。
 
 ## 部署到 GitHub Pages（一步步）
 
@@ -149,5 +177,5 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
 - 只想改文字的夥伴，可以直接在 GitHub 網頁上編輯 `.json`、`.abc`、`.md` 檔並 Commit，不用安裝任何東西。
 
 ## 已知限制與未來方向
-- Tailwind 目前用 Play CDN（會在 console 顯示「不建議用於正式環境」）。流量變大時可改用 Tailwind CLI 產生靜態 CSS。
+- 手機上的五線譜會改成一行兩小節，避免縮太小；平板與電腦維持一行四小節。
 - 網誌是前端渲染 Markdown，搜尋引擎收錄較弱；若之後重視 SEO，可遷移到 Astro / Eleventy 等靜態網站產生器，`posts/*.md` 可直接沿用。
