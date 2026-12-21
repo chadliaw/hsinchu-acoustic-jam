@@ -21,13 +21,14 @@ export const ABC_FORMAT = {
   annotationfont: 'Kalam 13', wordsfont: 'Kalam 13', vocalfont: 'Kalam 13',
 };
 
-/** 手機等窄螢幕：改成一行兩小節，避免整行四小節被縮得太小看不清楚 */
+/**
+ * 手機等窄螢幕：一樣維持譜檔的換行（一行四小節），但用比較窄的寬度排版再縮放，
+ * 音符少的曲子字會大一點；音符多的曲子 ABCjs 會自動撐寬，不會擠在一起。
+ */
 export const NARROW = 640;
 export function abcLayout(el) {
   const w = el.clientWidth || 700;
-  return w < NARROW
-    ? { staffwidth: Math.max(260, w - 12), wrap: { minSpacing: 1.6, maxSpacing: 2.6, preferredMeasuresPerLine: 2 } }
-    : {};
+  return w < NARROW ? { staffwidth: 480 } : {};
 }
 
 /**

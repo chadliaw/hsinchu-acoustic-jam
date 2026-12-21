@@ -177,5 +177,5 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
 - 只想改文字的夥伴，可以直接在 GitHub 網頁上編輯 `.json`、`.abc`、`.md` 檔並 Commit，不用安裝任何東西。
 
 ## 已知限制與未來方向
-- 手機上的五線譜會改成一行兩小節，避免縮太小；平板與電腦維持一行四小節。
+- 手機、平板、電腦的五線譜都照譜檔換行（一行四小節）。手機上字會比較小，橫拿手機或用兩指放大會比較好讀。
 - 網誌是前端渲染 Markdown，搜尋引擎收錄較弱；若之後重視 SEO，可遷移到 Astro / Eleventy 等靜態網站產生器，`posts/*.md` 可直接沿用。
