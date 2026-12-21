@@ -9,6 +9,13 @@
                        "key":  "G"
                    },
                    {
+                       "id":  "minor swing leadsheet",
+                       "file":  "scores/Minor Swing LeadSheet.mxl",
+                       "title":  "Minor Swing",
+                       "bpm":  null,
+                       "key":  "G"
+                   },
+                   {
                        "id":  "minor-swing",
                        "file":  "scores/minor-swing.abc",
                        "title":  "Minor Swing",
