@@ -14,11 +14,13 @@
 ```
 ├─ data/
 │  ├─ event.json      ← 本期聚會資訊（每期改這裡）
-│  ├─ songs.json      ← 曲庫中繼資料
+│  ├─ scores.json     ← 曲庫清單（自動產生，勿手動編輯）
+│  ├─ songs.json      ← 曲目補充資訊（選填：曲風、提示、參考連結）
+│  ├─ site.json       ← 網站設定（GitHub repo 名稱）
 │  ├─ tools.json      ← 小工具目錄（含外部連結）
 │  ├─ blog-categories.json ← 網誌分類
 │  └─ posts.json      ← 網誌索引（自動產生，勿手動編輯）
-├─ scores/*.abc       ← 每首歌的譜（純文字 ABC Notation）
+├─ scores/            ← 每首歌的譜：.mxl / .musicxml / .abc
 ├─ posts/*.md         ← 網誌文章（Markdown）
 ├─ assets/
 │  ├─ css/main.css
@@ -30,9 +32,12 @@
 │     ├─ audio.js     ← 共用 AudioContext、前瞻排程器、撥弦音色
 │     ├─ score.js / chord-looper.js / metronome.js / state.js
 │     └─ ui.js        ← 共用導覽列、頁尾、報名彈窗
-├─ scripts/build-posts.ps1 ← 從 posts/*.md 產生網誌索引
-├─ .github/workflows/pages.yml ← 自動部署
-└─ serve.ps1          ← 本機預覽伺服器（啟動時會先產生網誌索引）
+├─ scripts/
+│  ├─ build-posts.ps1  ← 從 posts/*.md 產生網誌索引
+│  └─ build-scores.ps1 ← 從 scores/ 產生曲庫清單
+├─ assets/js/mxl.js   ← MusicXML / MXL → ABC 轉換器（在瀏覽器執行）
+├─ .github/workflows/pages.yml ← 自動部署（先產生兩份索引再上線）
+└─ serve.ps1          ← 本機預覽伺服器（啟動時會先產生索引）
 ```
 
 ## 本機預覽
@@ -48,10 +53,20 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
 ## 常見維護工作
 
 ### 更新本期聚會
-編輯 `data/event.json`：日期、地點、報名表 `formUrl`、`setlist`（填 songs.json 的 id）。首頁與報名彈窗會自動更新。
+編輯 `data/event.json`：日期、地點、報名表 `formUrl`、`setlist`（填曲目代號，也就是 scores/ 裡的檔名）。首頁與報名彈窗會自動更新。
 
-### 新增一首曲目
-1. 在 `scores/` 新增 `<id>.abc`，例如：
+### 新增一首曲目（上傳 MXL 就好）
+1. 在 MuseScore（或 Finale、Sibelius、Dorico）完成 Lead Sheet：旋律＋**和弦記號（Chord Symbol）**，段落用**排練記號（Rehearsal Mark）** A、B…。
+2. 匯出：MuseScore 選「檔案 → 匯出 → MusicXML（.mxl）」。
+3. （建議）先到網站樂譜頁最下方的「新增樂譜」區塊拖曳檔案預覽，確認五線譜與和弦正確。
+4. 到 GitHub 的 `scores/` 資料夾 → **Add file → Upload files** 上傳。檔名用英文小寫與連字號，例如 `autumn-leaves.mxl`（檔名就是曲目代號，用於 `event.json` 的 setlist 與網址）。
+5. Commit 後約 1～2 分鐘就會出現在網站上。曲名、調性、拍號、速度都從譜檔讀取。
+6. （選填）在 `data/songs.json` 加一筆同 id 的資料，補上曲風、建議速度、伴奏型態（`feel`：`pompe` / `strum` / `pad`）、YouTube 參考、練習提示。
+
+**MXL 轉換支援**：調號、拍號、速度、高音／低音譜號、臨時記號、附點、三連音等連音、延音線、和聲音、和弦記號（含 b9、#11、轉位低音）、排練記號 → 段落、反覆記號與 1./2. 房、終止線、文字標示、弱起小節、曲中換調。
+**不支援／會略過**：只取第一個樂器的第一個聲部（多聲部、鋼琴左手會略過）、歌詞、力度、倚音。移調樂器（例如 Bb 單簧管分譜）請匯出**音樂會音高（Concert Pitch）**版本。
+
+也可以直接寫 ABC：在 `scores/` 新增 `<id>.abc`，例如：
    ```
    X:5
    T:Autumn Leaves
@@ -68,7 +83,8 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
    - `"Cm7"` 這種和弦記號會被「和弦循環伴奏」自動讀取
    - `P:A`、`P:B` 是段落標記，會出現在譜上、Form 段落地圖與循環段落按鈕
    - 寫完可以先貼到 <https://editor.drawthedots.com> 檢查
-2. 在 `data/songs.json` 的 `songs` 加一筆（`id` 要和檔名一致；`feel` 可填 `pompe` / `strum` / `pad`）。
+
+同一個代號同時有 `.mxl` 與 `.abc` 時，網站以 `.mxl` 為準。
 
 > ⚠️ 版權提醒：仍在版權保護期的歌曲，建議只放和弦進行與結構（或很短的動機），完整旋律請連到官方影音。
 

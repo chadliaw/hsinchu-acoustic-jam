@@ -34,8 +34,15 @@ initScaleFinder(document.getElementById('scale-app'));
 const metronome = createMetronome();
 document.getElementById('sync-song-bpm').addEventListener('click', async () => {
   try {
-    const [{ songs }, event] = await Promise.all([fetchJson('data/songs.json'), fetchJson('data/event.json')]);
-    const list = songs.filter(s => event.setlist.includes(s.id));
+    const [{ scores }, { songs }, event] = await Promise.all([
+      fetchJson('data/scores.json'), fetchJson('data/songs.json'), fetchJson('data/event.json'),
+    ]);
+    // 速度：補充資訊（songs.json）優先，其次是譜檔裡的速度
+    const list = event.setlist.map(id => {
+      const s = scores.find(x => x.id === id);
+      const meta = songs.find(x => x.id === id) ?? {};
+      return s && { title: meta.title || s.title, bpm: meta.bpm || s.bpm || 100 };
+    }).filter(Boolean);
     const box = document.getElementById('bpm-presets');
     box.innerHTML = list.map(s => `<button data-bpm="${s.bpm}" class="px-3 py-1.5 rounded-xl bg-parchment hover:bg-wood/15 text-xs font-semibold border border-espresso/10">${s.title} · ${s.bpm}</button>`).join('');
     box.classList.remove('hidden');

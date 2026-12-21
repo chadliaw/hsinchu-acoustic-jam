@@ -7,6 +7,7 @@ $root = $PSScriptRoot
 
 # 先整理網誌文章索引，讓本機預覽也看得到新文章
 & (Join-Path $root 'scripts/build-posts.ps1')
+& (Join-Path $root 'scripts/build-scores.ps1')
 $mime = @{
   '.html' = 'text/html; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'
   '.css' = 'text/css; charset=utf-8';   '.json' = 'application/json; charset=utf-8'

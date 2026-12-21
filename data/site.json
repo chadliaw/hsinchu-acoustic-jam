@@ -1,0 +1,5 @@
+{
+  "$comment": "網站設定。repo 用來產生「上傳到 GitHub」的連結。",
+  "repo": "chadliaw/hsinchu-acoustic-jam",
+  "branch": "main"
+}

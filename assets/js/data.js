@@ -1,24 +1,57 @@
-// 載入 data/songs.json、data/event.json 與每首歌的 .abc 譜檔
+// 載入曲庫：data/scores.json（自動產生的檔案清單）＋ data/songs.json（選填的補充資訊）
+// 每首歌的譜檔可以是 .abc 或 .mxl / .musicxml（會在瀏覽器裡轉成 ABC）。
 import { parseKey, keyName } from './music.js';
+import { scoreToAbc } from './mxl.js';
+import { fetchJson } from './ui.js';
 
-async function fetchText(path) {
+async function fetchOk(path) {
   const res = await fetch(path, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`無法載入 ${path}（HTTP ${res.status}）`);
-  return res.text();
+  return res;
+}
+
+/** 把 ABC 與補充資訊合併成網站使用的曲目物件 */
+export function makeSong(abc, entry = {}, meta = {}) {
+  const k = parseKey(abc);
+  const field = f => (new RegExp(`^${f}:\\s*(.+)$`, 'm').exec(abc) || [])[1]?.trim();
+  const q = /^Q:\s*(?:\d+\/\d+=)?(\d+)/m.exec(abc);
+  return {
+    id: entry.id,
+    file: entry.file,
+    abc,
+    title: meta.title || field('T') || entry.title || entry.id,
+    subtitle: meta.subtitle || field('C') || '',
+    genre: meta.genre || '',
+    bpm: meta.bpm || (q ? parseInt(q[1], 10) : null) || entry.bpm || 100,
+    feel: meta.feel || 'strum',
+    reference: meta.reference || '',
+    compingTip: meta.compingTip || '',
+    soloTip: meta.soloTip || '',
+    originalKey: keyName(k.tonic, k.minor),
+  };
 }
 
 export async function loadData() {
-  const [songsJson, event] = await Promise.all([
-    fetchText('data/songs.json').then(JSON.parse),
-    fetchText('data/event.json').then(JSON.parse),
+  const [index, event, extra] = await Promise.all([
+    fetchJson('data/scores.json'),
+    fetchJson('data/event.json'),
+    fetchJson('data/songs.json').catch(() => ({ songs: [] })),
   ]);
-  const songs = await Promise.all(songsJson.songs.map(async song => {
-    const abc = await fetchText(song.abcFile);
-    const k = parseKey(abc);
-    return { ...song, abc, originalKey: keyName(k.tonic, k.minor) };
+  const metaById = Object.fromEntries((extra.songs || []).map(s => [s.id, s]));
+
+  const results = await Promise.allSettled(index.scores.map(async entry => {
+    const res = await fetchOk(entry.file);
+    const abc = await scoreToAbc(entry.file, { buffer: () => res.arrayBuffer(), text: () => res.text() });
+    return makeSong(abc, entry, metaById[entry.id]);
   }));
-  // 本期曲目排在前面，其餘曲庫接在後面
+  const songs = [];
+  results.forEach((r, i) => {
+    if (r.status === 'fulfilled') songs.push(r.value);
+    else console.warn(`曲目 ${index.scores[i].file} 載入失敗：`, r.reason);
+  });
+
+  // 本期曲目排前面，其餘依標題排序
   const order = id => { const i = event.setlist.indexOf(id); return i === -1 ? Infinity : i; };
-  songs.sort((a, b) => order(a.id) - order(b.id));
+  songs.sort((a, b) => order(a.id) - order(b.id) || a.title.localeCompare(b.title));
   return { songs, event };
 }

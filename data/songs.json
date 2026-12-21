@@ -1,50 +1,42 @@
 {
-  "$comment": "曲庫清單。每首歌的譜面放在 scores/<id>.abc（純文字 ABC Notation），這裡只放中繼資料。新增曲目步驟見 README.md。",
+  "$comment": "曲目補充資訊（選填）。曲譜本身放在 scores/<id>.mxl 或 .abc，上傳後就會自動出現在網站上；這裡只用來補上曲風、建議速度、練習提示等譜上沒有的資訊。id 要和檔名一致。",
   "songs": [
     {
       "id": "minor-swing",
-      "title": "Minor Swing",
       "subtitle": "Django Reinhardt 經典",
       "genre": "Gypsy Jazz",
       "bpm": 140,
       "feel": "pompe",
-      "abcFile": "scores/minor-swing.abc",
       "reference": "https://www.youtube.com/results?search_query=Minor+Swing+Django+Reinhardt",
       "compingTip": "練習乾脆俐落的 \"La Pompe\" 節奏刷法：強調第 2、4 拍的悶音與輕快切分，左手手指在刷完和弦後立刻稍微放鬆消音。",
       "soloTip": "16 小節結構非常對稱（Am6 - Dm6 - E7 - Am6）。建議試著使用 A 和聲小音階（含 G#）或各個和弦的琶音（Arpeggio）營造經典吉普賽風味。"
     },
     {
       "id": "blues-g",
-      "title": "12-Bar Blues in G",
       "subtitle": "經典 12 小節藍調暖場",
       "genre": "Blues",
       "bpm": 110,
       "feel": "strum",
-      "abcFile": "scores/blues-g.abc",
       "reference": "https://www.youtube.com/results?search_query=12+bar+blues+in+G+shuffle+backing+track",
       "compingTip": "採用帶有搖擺感（Swing / Shuffle）的八分音符律動。木吉他可以使用經典的根音＋五音/六音（Boogie Shuffle）反覆推進。",
       "soloTip": "整首只要用 G 藍調音階（G - Bb - C - Db - D - F）就能非常安全且有味道地即興！每人輪流 2 個 Chorus（24 小節）最過癮。"
     },
     {
       "id": "wagon-wheel",
-      "title": "Wagon Wheel",
       "subtitle": "Old Crow Medicine Show 經典民謠",
       "genre": "Folk",
       "bpm": 128,
       "feel": "strum",
-      "abcFile": "scores/wagon-wheel.abc",
       "reference": "https://www.youtube.com/results?search_query=Wagon+Wheel+Old+Crow+Medicine+Show",
       "compingTip": "整首歌從頭到尾都是 I - V - vi - IV / I - V - IV - IV 循環！木吉他維持輕快的 Down-Down-Up-Up-Down-Up 刷扣，並配合 Cajón 營造溫暖行進感。",
       "soloTip": "因為和弦循環單純，非常適合練習「動態控制」。主旋律與人聲時伴奏要收小；小提琴或口琴 Solo 時再慢慢把氣氛推高。"
     },
     {
       "id": "stand-by-me",
-      "title": "Stand By Me",
       "subtitle": "Ben E. King 跨世代流行經典",
       "genre": "Pop",
       "bpm": 118,
       "feel": "strum",
-      "abcFile": "scores/stand-by-me.abc",
       "reference": "https://www.youtube.com/results?search_query=Stand+By+Me+Ben+E+King",
       "compingTip": "低音聲線（Bassline）是這首歌的靈魂！即使沒有貝斯手，也可以請一把木吉他專心負責低音旋律線，另一把吉他做輕盈的切分伴奏。",
       "soloTip": "作為壓軸曲目，非常適合在後段加入「4-Bar Trading（每人輪流 Solo 4 小節互相對話）」，讓聚會在充滿默契的互動中結束。"

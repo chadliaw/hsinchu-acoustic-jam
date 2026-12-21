@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/abcjs-audio.css">
   <link rel="stylesheet" href="assets/css/main.css">
   <script type="module" src="assets/js/pages/scores.js"></script>
@@ -85,7 +86,11 @@
           <div id="paper" class="min-h-[220px] flex items-center justify-center"></div>
         </div>
 
-        <div class="bg-parchment/40 border-t border-espresso/10 p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="px-5 sm:px-8 pb-4 -mt-2 text-right">
+          <a id="song-source" class="hidden text-xs text-espresso/55 hover:text-wood" download></a>
+        </div>
+
+        <div id="song-tips" class="bg-parchment/40 border-t border-espresso/10 p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="bg-cream rounded-2xl p-4 border border-espresso/10">
             <h3 class="text-xs font-bold uppercase tracking-wider text-wood mb-1.5">伴奏與律動提示 (Comping)</h3>
             <p id="song-comping-tip" class="text-sm text-espresso/80 leading-relaxed"></p>
@@ -128,6 +133,39 @@
           <button id="loop-toggle" class="px-6 py-2.5 rounded-full bg-wood hover:bg-wood-dark text-cream font-semibold shadow-sm transition-all whitespace-nowrap">
             <span id="loop-toggle-text">開始循環</span>
           </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 上傳樂譜預覽 -->
+  <section id="upload" class="py-12 sm:py-16 border-b border-espresso/10 scroll-mt-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-white rounded-3xl shadow-sm border border-espresso/10 p-6 sm:p-7">
+        <h2 class="font-bold text-lg text-espresso">新增樂譜（MXL / MusicXML / ABC）</h2>
+        <p class="text-sm text-espresso/70 mt-1 mb-5">
+          先在這裡預覽轉換結果，確認五線譜和和弦都正確，再上傳到 GitHub。預覽只在你的瀏覽器裡進行，不會上傳任何東西。
+        </p>
+
+        <label id="drop-zone" class="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-espresso/20 rounded-2xl p-8 text-center cursor-pointer hover:border-wood hover:bg-wood/5 transition">
+          <span class="text-3xl">𝄞</span>
+          <span class="text-sm font-semibold">拖曳檔案到這裡，或點擊選擇檔案</span>
+          <span class="text-xs text-espresso/55">支援 .mxl、.musicxml、.xml、.abc（MuseScore：檔案 → 匯出 → MusicXML）</span>
+          <input id="score-file" type="file" accept=".mxl,.musicxml,.xml,.abc" class="hidden">
+        </label>
+
+        <div id="upload-result" class="hidden mt-5 space-y-4">
+          <p id="upload-message" class="text-sm"></p>
+          <ol class="text-sm text-espresso/75 list-decimal pl-5 space-y-1">
+            <li>上方樂譜已切換到「👀 預覽」曲目，可以試聽、移調、看和弦循環是否正確。</li>
+            <li>確認沒問題後，<a id="upload-link" target="_blank" rel="noopener noreferrer" class="text-wood font-semibold underline">到 GitHub 的 scores 資料夾上傳原始檔</a>（檔名請用英文小寫與連字號，例如 <code class="text-xs bg-parchment px-1 rounded">autumn-leaves.mxl</code>，檔名就是曲目代號）。</li>
+            <li>Commit 後約 1～2 分鐘，網站就會出現這首曲目。想補上曲風、練習提示，可在 <code class="text-xs bg-parchment px-1 rounded">data/songs.json</code> 加一筆（選填）。</li>
+          </ol>
+          <details class="text-sm">
+            <summary class="cursor-pointer text-espresso/70 hover:text-wood">查看轉換後的 ABC 文字</summary>
+            <textarea id="upload-abc" readonly class="mt-2 w-full h-48 font-mono text-xs bg-parchment/60 border border-espresso/10 rounded-xl p-3"></textarea>
+            <button id="download-abc" class="mt-2 px-3 py-1.5 rounded-xl bg-parchment hover:bg-wood/15 text-xs font-semibold border border-espresso/10">下載 .abc</button>
+          </details>
         </div>
       </div>
     </div>

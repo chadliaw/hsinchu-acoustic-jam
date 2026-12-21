@@ -1,0 +1,29 @@
+{
+    "$comment":  "此檔由 scripts/build-scores.ps1 自動產生，請勿手動編輯。新增曲目只要在 scores/ 放 .mxl 或 .abc 檔。",
+    "scores":  [
+                   {
+                       "id":  "blues-g",
+                       "file":  "scores/blues-g.abc",
+                       "title":  "12-Bar Blues in G",
+                       "bpm":  110
+                   },
+                   {
+                       "id":  "minor-swing",
+                       "file":  "scores/minor-swing.abc",
+                       "title":  "Minor Swing",
+                       "bpm":  140
+                   },
+                   {
+                       "id":  "stand-by-me",
+                       "file":  "scores/stand-by-me.abc",
+                       "title":  "Stand By Me",
+                       "bpm":  118
+                   },
+                   {
+                       "id":  "wagon-wheel",
+                       "file":  "scores/wagon-wheel.abc",
+                       "title":  "Wagon Wheel",
+                       "bpm":  128
+                   }
+               ]
+}

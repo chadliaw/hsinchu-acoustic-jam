@@ -127,8 +127,8 @@ export async function initLayout(active) {
   $('mobile-menu-btn').addEventListener('click', () => $('mobile-menu').classList.toggle('hidden'));
 
   try {
-    const [event, songs] = await Promise.all([fetchJson('data/event.json'), fetchJson('data/songs.json')]);
-    renderEvent(event, songs.songs);
+    const [event, index] = await Promise.all([fetchJson('data/event.json'), fetchJson('data/scores.json')]);
+    renderEvent(event, index.scores);
     return event;
   } catch (err) {
     console.error(err);

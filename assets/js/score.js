@@ -22,7 +22,7 @@ function renderTabs() {
       <button data-song="${idx}" class="flex-shrink-0 px-4 py-2.5 rounded-2xl text-sm font-semibold transition-all border ${
         active ? 'bg-wood text-cream border-wood shadow-sm' : 'bg-cream text-espresso/75 border-espresso/15 hover:bg-parchment'
       }">
-        <span class="mr-1.5 opacity-80 text-xs">[${song.genre}]</span>${song.title}
+        ${song.genre ? `<span class="mr-1.5 opacity-80 text-xs">[${song.genre}]</span>` : ''}${song.preview ? '👀 ' : ''}${song.title}
       </button>`;
   }).join('');
 }
@@ -31,12 +31,19 @@ function renderInfo() {
   const song = state.song;
   const chart = extractChart(song.abc);
   $('song-title').textContent = song.title;
-  $('song-subtitle').textContent = `原調：${song.originalKey} ｜ ${song.subtitle}`;
+  $('song-subtitle').textContent = [`原調：${song.originalKey}`, song.subtitle].filter(Boolean).join(' ｜ ');
   $('song-genre').textContent = song.genre;
+  $('song-genre').classList.toggle('hidden', !song.genre);
   $('song-form').textContent = `${chart.bars.length}-Bar Form`;
   $('song-bpm-badge').textContent = `建議 ${song.bpm} BPM`;
   $('song-comping-tip').textContent = song.compingTip;
   $('song-solo-tip').textContent = song.soloTip;
+  $('song-tips').classList.toggle('hidden', !song.compingTip && !song.soloTip);
+  const src = $('song-source');
+  if (src) {
+    src.classList.toggle('hidden', !song.file);
+    if (song.file) { src.href = song.file; src.textContent = `⬇ 下載原始譜檔（${song.file.split('.').pop().toUpperCase()}）`; }
+  }
 
   const ref = $('song-reference');
   ref.classList.toggle('hidden', !song.reference);
