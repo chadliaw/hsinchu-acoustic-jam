@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Real Book 風格：米黃紙、黑框（像段落記號的框）、兩個用 beam 連起來的八分音符 -->
+  <rect x="1.25" y="1.25" width="29.5" height="29.5" fill="#f3efe6" stroke="#1d1b19" stroke-width="2.5"/>
+  <g fill="#1d1b19">
+    <ellipse cx="10.4" cy="23.2" rx="4" ry="2.9" transform="rotate(-22 10.4 23.2)"/>
+    <ellipse cx="21.4" cy="20.6" rx="4" ry="2.9" transform="rotate(-22 21.4 20.6)"/>
+    <rect x="13.2" y="8.6" width="1.7" height="14"/>
+    <rect x="24.2" y="6" width="1.7" height="14"/>
+    <polygon points="13.2,8.6 25.9,6 25.9,9.6 13.2,12.2"/>
+  </g>
+</svg>
