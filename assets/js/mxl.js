@@ -1,7 +1,7 @@
 // MusicXML / MXL → ABC Notation 轉換器（針對 Lead Sheet：單一旋律聲部 + 和弦記號）
 // 支援：調號、拍號、速度、譜號、音高與臨時記號、附點、連音（三連音等）、延音線、和聲音、
 // 和弦記號（harmony）、排練記號（→ P: 段落）、反覆記號與 1./2. 房、終止線、文字標示、弱起小節、
-// 曲中換調／換拍號。只取第一個聲部（part）、第一行譜表的第一個聲部（voice）；歌詞、力度、倚音會略過。
+// 曲中換調／換拍號、八分音符連 beam（照原檔的 beam 設定）。只取第一個聲部（part）、第一行譜表的第一個聲部（voice）；歌詞、力度、倚音會略過。
 
 const MAJOR_BY_FIFTHS = { '-7': 'Cb', '-6': 'Gb', '-5': 'Db', '-4': 'Ab', '-3': 'Eb', '-2': 'Bb', '-1': 'F', 0: 'C', 1: 'G', 2: 'D', 3: 'A', 4: 'E', 5: 'B', 6: 'F#', 7: 'C#' };
 const MINOR_BY_FIFTHS = { '-7': 'Abm', '-6': 'Ebm', '-5': 'Bbm', '-4': 'Fm', '-3': 'Cm', '-2': 'Gm', '-1': 'Dm', 0: 'Am', 1: 'Em', 2: 'Bm', 3: 'F#m', 4: 'C#m', 5: 'G#m', 6: 'D#m', 7: 'A#m' };
@@ -136,6 +136,26 @@ export function musicXmlToAbc(xmlText, { measuresPerLine = 4 } = {}) {
   const flush = () => { if (line.length) out.push(line.join(' ')); line = []; measuresInLine = 0; };
   const isBar = t => /^(\||:\||\|:|::|\|\]|\|\|)$/.test(t);
 
+  // ===== Beam（八分音符的連桿）=====
+  // ABC 裡音符之間沒有空格才會連 beam。優先照 MusicXML 的 <beam> 標記（begin / continue / end），
+  // 檔案裡完全沒有 beam 標記時，改成「同一拍內、比一拍短的音符連在一起」。
+  const hasBeamInfo = !!part.querySelector('note beam');
+  let beats = parseInt(txt(timeEl, 'beats'), 10) || 4;
+  let beatType = parseInt(txt(timeEl, 'beat-type'), 10) || 4;
+  const beatLength = () => {
+    if (beatType === 8 && beats % 3 === 0 && beats > 3) return divisions * 1.5; // 6/8、9/8、12/8：附點四分音符一組
+    if (beatType === 4 && beats === 4) return divisions * 2;                    // 4/4：慣例是半小節（四個八分音符）一組
+    return divisions * 4 / beatType;
+  };
+  const beamed = (a, b) => {
+    if (hasBeamInfo) return (a.beam === 'begin' || a.beam === 'continue') && (b.beam === 'continue' || b.beam === 'end');
+    if (a.rest || b.rest) return false;
+    if (b.prefix || a.tuplet !== b.tuplet) return false; // 連音自己一組，不和前後的一般音符相連
+    const beat = beatLength();
+    const flagged = n => n.written < divisions; // 八分音符或更短（四分音符以上本來就不連）
+    return flagged(a) && flagged(b) && Math.floor(a.pos / beat + 1e-6) === Math.floor(b.pos / beat + 1e-6);
+  };
+
   const measures = [...part.children].filter(el => el.tagName === 'measure');
   measures.forEach((measure, mIdx) => {
     const barAcc = {};
@@ -147,6 +167,7 @@ export function musicXmlToAbc(xmlText, { measuresPerLine = 4 } = {}) {
     let rightBar = '|';
     let rehearsal = null;
     let tupletLeft = 0;
+    let pos = 0; // 目前音符在小節內的位置（divisions），沒有 beam 標記時用來分拍
     const newSystem = mIdx > 0 && !!measure.querySelector('print[new-system="yes"], print[new-page="yes"]');
 
     for (const el of measure.children) {
@@ -158,7 +179,11 @@ export function musicXmlToAbc(xmlText, { measuresPerLine = 4 } = {}) {
           keyAcc = keyAccidentals(fifths);
           events.push(`[K:${keyLabel(fifths, txt(el, 'key > mode'))}]`);
         }
-        if (mIdx > 0 && el.querySelector('time > beats')) events.push(`[M:${txt(el, 'time > beats')}/${txt(el, 'time > beat-type')}]`);
+        if (el.querySelector('time > beats')) {
+          beats = parseInt(txt(el, 'time > beats'), 10) || beats;
+          beatType = parseInt(txt(el, 'time > beat-type'), 10) || beatType;
+          if (mIdx > 0) events.push(`[M:${beats}/${beatType}]`);
+        }
       } else if (el.tagName === 'direction') {
         rehearsal = txt(el, 'rehearsal') || rehearsal;
         el.querySelectorAll('words').forEach(w => { const t = w.textContent.trim(); if (t) texts.push(t.replace(/"/g, "'")); });
@@ -207,6 +232,8 @@ export function musicXmlToAbc(xmlText, { measuresPerLine = 4 } = {}) {
         }
 
         let duration = num(el, 'duration', 0);
+        const onset = pos;
+        pos += duration; // 實際佔的時間（連音已經算在 duration 裡）
         let prefix = '';
         const tm = el.querySelector('time-modification');
         if (tm) {
@@ -235,6 +262,11 @@ export function musicXmlToAbc(xmlText, { measuresPerLine = 4 } = {}) {
           pitches: [pitch],
           len: durationToAbc(duration, divisions),
           tie,
+          rest: pitch === 'z',
+          tuplet: !!tm,
+          beam: (el.querySelector('beam[number="1"]') || el.querySelector('beam'))?.textContent.trim() || null,
+          pos: onset,
+          written: duration, // 記譜上的時值（連音已換算回來）
         });
         chords = [];
         texts = [];
@@ -259,10 +291,14 @@ export function musicXmlToAbc(xmlText, { measuresPerLine = 4 } = {}) {
       if (line.length && isBar(line[line.length - 1])) line[line.length - 1] += `[${ending}`;
       else line.push(`[${ending}`);
     }
+    let prev = null; // 上一個音符：要連 beam 就直接接在同一個 token 後面（不留空格）
     for (const e of events) {
-      if (typeof e === 'string') { line.push(e); continue; }
+      if (typeof e === 'string') { line.push(e); prev = null; continue; }
       const body = e.pitches.length > 1 ? `[${e.pitches.join('')}]` : e.pitches[0];
-      line.push(`${e.prefix}${e.deco}${body}${e.len}${e.tie ? '-' : ''}`);
+      const token = `${e.prefix}${e.deco}${body}${e.len}${e.tie ? '-' : ''}`;
+      if (prev && beamed(prev, e)) line[line.length - 1] += token;
+      else line.push(token);
+      prev = e;
     }
     if (mIdx === measures.length - 1 && rightBar === '|') rightBar = '|]';
     line.push(rightBar);
