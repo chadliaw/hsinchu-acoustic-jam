@@ -1,7 +1,6 @@
 // 載入曲庫：data/scores.json（自動產生的檔案清單）＋ data/songs.json（選填的補充資訊）
-// 每首歌的譜檔可以是 .abc 或 .mxl / .musicxml（會在瀏覽器裡轉成 ABC）。
+// 譜檔一律是 scores/ 裡的 .abc（MXL 請先用樂譜頁的「新增樂譜」轉成 ABC）。
 import { parseKey, keyName } from './music.js';
-import { scoreToAbc } from './mxl.js';
 import { fetchJson } from './ui.js';
 import { pick, t } from './i18n.js';
 
@@ -30,6 +29,7 @@ export function makeSong(abc, entry = {}, rawMeta = {}) {
     compingTip: meta.compingTip || '',
     soloTip: meta.soloTip || '',
     originalKey: keyName(k.tonic, k.minor),
+    key: keyName(k.tonic, k.minor).replace(' major', '').replace(' minor', 'm'),
   };
 }
 
@@ -55,6 +55,8 @@ export async function loadData() {
       title: meta.title || entry.title || entry.id,
       genre: meta.genre || '',
       bpm: meta.bpm || entry.bpm || 100,
+      key: entry.key || '',            // 曲目列表上顯示的調性，例如 Am、Eb
+      inSetlist: event.setlist.includes(entry.id),
       entry,
       rawMeta,
     };
@@ -75,7 +77,7 @@ export function ensureAbc(song) {
   if (!pending.has(song.id)) {
     pending.set(song.id, (async () => {
       const res = await fetchOk(song.file);
-      const abc = await scoreToAbc(song.file, { buffer: () => res.arrayBuffer(), text: () => res.text() });
+      const abc = await res.text();
       return Object.assign(song, makeSong(abc, song.entry, song.rawMeta));
     })().finally(() => pending.delete(song.id)));
   }

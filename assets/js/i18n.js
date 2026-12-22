@@ -52,6 +52,7 @@ const STRINGS = {
   'common.loading': ['載入中…', 'Loading…'],
   'common.loadFailed': ['無法載入 {path}（HTTP {status}）', 'Could not load {path} (HTTP {status})'],
   'common.bars': ['{n} 小節', '{n} bars'],
+  'common.barsPlayed': ['{n} 小節（含反覆共 {played} 小節）', '{n} bars ({played} with repeats)'],
   'common.bar': ['小節', 'bar'],
 
   // ===== 聚會資訊 =====
@@ -149,6 +150,9 @@ const STRINGS = {
   'scores.songFailed': ['《{title}》的譜載入失敗，請稍後再試', 'Couldn\'t load “{title}”. Please try again.'],
   'scores.empty': ['scores/ 資料夾裡還沒有任何曲目', 'There are no charts in the scores/ folder yet'],
   'scores.previewTag': ['預覽', 'Preview'],
+  'scores.songs': ['曲目', 'Song'],
+  'scores.setlist': ['本期曲目', 'This jam'],
+  'scores.others': ['其他曲目', 'More songs'],
 
   'inst.c': ['吉他、鋼琴、小提琴、長笛、人聲', 'guitar, piano, violin, flute, voice'],
   'inst.bb': ['小號、高音／次中音薩克斯風、單簧管', 'trumpet, soprano/tenor sax, clarinet'],
@@ -175,21 +179,39 @@ const STRINGS = {
   // ===== 上傳預覽 =====
   'upload.title': ['新增樂譜', 'Add a chart'],
   'upload.intro': [
-    '先在這裡預覽轉換結果，確認譜和和弦都對，再上傳到 GitHub。預覽只在你的瀏覽器裡進行，不會上傳任何東西。',
-    'Preview the conversion here first and check the notes and chords, then upload to GitHub. The preview runs in your browser and nothing is uploaded.',
+    '網站上的譜一律用 ABC 格式。把 MuseScore 匯出的 MXL 拖進來，這裡會轉成 ABC，你可以直接修改（例如調性、標題、段落），確認沒問題後一鍵在 GitHub 建立檔案。轉換只在你的瀏覽器裡進行，不會上傳任何東西。',
+    'Every chart on the site is in ABC. Drop in an MXL exported from MuseScore and it is converted to ABC here. Fix anything you need (key, title, sections), then create the file on GitHub in one click. The conversion runs in your browser and nothing is uploaded.',
   ],
   'upload.drop': ['把檔案拖到這裡，或點一下選擇檔案', 'Drop a file here, or click to choose one'],
   'upload.formats': ['支援 .mxl、.musicxml、.xml、.abc（MuseScore：檔案 → 匯出 → MusicXML）', 'Accepts .mxl, .musicxml, .xml and .abc (MuseScore: File → Export → MusicXML)'],
-  'upload.step1': ['上方樂譜已切到「預覽」曲目，可以試聽、移調、檢查和弦循環。', 'The chart above now shows the preview. Play it, transpose it and check the chord looper.'],
+  'upload.abcLabel': ['ABC 譜（可以直接修改）', 'ABC (you can edit it)'],
+  'upload.abcHelp': [
+    '常改的幾行：<code>T:</code> 標題、<code>C:</code> 作曲者、<code>K:</code> 調性（例如 <code>K:Em</code>）、<code>Q:1/4=120</code> 速度、<code>P:A</code> 段落。改完停一下，下面的預覽就會更新。',
+    'Lines you may want to change: <code>T:</code> title, <code>C:</code> composer, <code>K:</code> key (e.g. <code>K:Em</code>), <code>Q:1/4=120</code> tempo, <code>P:A</code> section. The preview below updates as you type.',
+  ],
+  'upload.livePreview': ['預覽', 'Preview'],
+  'upload.inList': ['也加到了曲目列表最上面的「預覽」，可以在上方試聽、移調、試和弦循環。', 'It is also at the top of the song list as “Preview”, so you can play it, transpose it and try the chord looper above.'],
+  'upload.fileName': ['檔名', 'File name'],
+  'upload.nameOk': ['分享連結會是 scores.html?song={name}', 'Its link will be scores.html?song={name}'],
+  'upload.nameBad': ['檔名只能用英文小寫、數字和連字號，例如 autumn-leaves', 'Use lowercase letters, numbers and hyphens only, e.g. autumn-leaves'],
+  'upload.nameExists': [
+    '已經有一首叫 {name} 了。換個檔名；或要取代它，請到 GitHub 打開 scores/{name}.abc，按鉛筆圖示，把內容換成這份。',
+    'There is already a chart called {name}. Pick another name, or to replace it open scores/{name}.abc on GitHub, click the pencil icon and paste this in.',
+  ],
+  'upload.create': ['在 GitHub 建立這個檔案 ↗', 'Create this file on GitHub ↗'],
+  'upload.copy': ['複製 ABC', 'Copy ABC'],
+  'upload.copied': ['已複製 ABC', 'ABC copied'],
+  'upload.copyFailed': ['瀏覽器不允許複製，請手動選取上面的文字複製', 'Your browser blocked copying. Select the text above and copy it.'],
+  'upload.tooLong': ['譜太長，沒辦法直接帶進 GitHub。ABC 已經複製好了，請在 GitHub 的編輯框貼上。', 'The chart is too long to pass to GitHub directly. The ABC is copied; paste it into the editor on GitHub.'],
+  'upload.tooLongNoCopy': ['譜太長，沒辦法直接帶進 GitHub。請先按「複製 ABC」，再到 GitHub 的編輯框貼上。', 'The chart is too long to pass to GitHub directly. Click “Copy ABC”, then paste it into the editor on GitHub.'],
+  'upload.step1': [
+    '按「在 GitHub 建立這個檔案」，GitHub 會打開新增檔案的頁面，檔名和內容都已經填好，按右上角的 <b>Commit changes</b> 就完成了。',
+    'Click “Create this file on GitHub”. GitHub opens a new-file page with the name and content filled in; click <b>Commit changes</b> at the top right.',
+  ],
   'upload.step2': [
-    '沒問題的話，<a id="upload-link" target="_blank" rel="noopener noreferrer">到 GitHub 的 scores 資料夾上傳原始檔 ↗</a>。檔名用英文小寫和連字號，例如 <code>autumn-leaves.mxl</code>，檔名就是曲目代號。',
-    'If it looks right, <a id="upload-link" target="_blank" rel="noopener noreferrer">upload the original file to the scores folder on GitHub ↗</a>. Use lowercase letters and hyphens, e.g. <code>autumn-leaves.mxl</code>. The file name becomes the chart\'s ID.',
+    '大約一分鐘後網站就會出現這首曲子。原始的 MXL 不需要上傳。想補上曲風和練習提示，可以在 <code>data/songs.json</code> 加一筆（選填）。',
+    'It appears on the site about a minute later. You don\'t need to upload the MXL. To add a genre or practice tips, add an entry to <code>data/songs.json</code> (optional).',
   ],
-  'upload.step3': [
-    'Commit 後一到兩分鐘，網站就會出現這首曲子。想補上曲風和練習提示，可以在 <code>data/songs.json</code> 加一筆（選填）。',
-    'It appears on the site a minute or two after you commit. To add a genre or practice tips, add an entry to <code>data/songs.json</code> (optional).',
-  ],
-  'upload.showAbc': ['看轉換後的 ABC 文字', 'Show the converted ABC'],
   'upload.downloadAbc': ['下載 .abc', 'Download .abc'],
   'upload.converting': ['正在轉換 {name}…', 'Converting {name}…'],
   'upload.done': ['轉換完成：《{title}》，{key}，{bars} 小節。', 'Converted “{title}”: {key}, {bars} bars.'],

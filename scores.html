@@ -11,7 +11,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/abcjs-audio.css">
   <link rel="stylesheet" href="assets/css/main.css">
   <script type="module" src="assets/js/pages/scores.js"></script>
@@ -26,8 +25,16 @@
       <p class="lede" data-i18n="scores.intro"></p>
       <p class="muted small" style="max-width:40em" data-i18n="scores.note"></p>
 
-      <nav class="song-tabs" id="song-tabs"></nav>
+      <div class="score-layout">
+      <!-- 曲目列表：電腦上固定在左邊；手機上收合在譜的上方，點一下展開 -->
+      <aside id="song-picker" class="song-picker">
+        <button id="picker-toggle" class="picker-toggle" aria-expanded="false" aria-controls="song-tabs">
+          <span class="muted" data-i18n="scores.songs"></span> <b id="picker-current"></b> <span class="caret" aria-hidden="true">▾</span>
+        </button>
+        <nav id="song-tabs" class="song-list"></nav>
+      </aside>
 
+      <div class="score-main">
       <div class="song-head split">
         <div>
           <h2 id="song-title" class="song-title">&nbsp;</h2>
@@ -61,6 +68,8 @@
         <div><h3 data-i18n="scores.comping"></h3><p id="song-comping-tip"></p></div>
         <div><h3 data-i18n="scores.solo"></h3><p id="song-solo-tip"></p></div>
       </div>
+      </div><!-- /score-main -->
+      </div><!-- /score-layout -->
     </section>
 
     <!-- 和弦循環 -->
@@ -92,18 +101,29 @@
         <input id="score-file" type="file" accept=".mxl,.musicxml,.xml,.abc" hidden>
       </label>
 
-      <div id="upload-result" class="hidden" style="margin-top:16px">
+      <div id="upload-result" class="hidden converter">
         <p id="upload-message"></p>
-        <ol class="steps">
-          <li data-i18n="upload.step1"></li>
-          <li data-i18n-html="upload.step2"></li>
-          <li data-i18n-html="upload.step3"></li>
-        </ol>
-        <details>
-          <summary data-i18n="upload.showAbc"></summary>
-          <textarea id="upload-abc" readonly rows="10" style="margin-top:8px"></textarea>
-          <button id="download-abc" class="btn sm" style="margin-top:6px" data-i18n="upload.downloadAbc"></button>
-        </details>
+
+        <label class="label" for="upload-abc" data-i18n="upload.abcLabel"></label>
+        <textarea id="upload-abc" rows="14" spellcheck="false" autocomplete="off"></textarea>
+        <p class="muted small" style="margin:4px 0 0" data-i18n-html="upload.abcHelp"></p>
+
+        <p class="label" style="margin:18px 0 0" data-i18n="upload.livePreview"></p>
+        <div class="paper"><div id="upload-paper"></div></div>
+
+        <div class="conv-save">
+          <label class="filename"><span data-i18n="upload.fileName"></span> <span class="path">scores/<input id="upload-name" type="text" spellcheck="false" autocomplete="off">.abc</span></label>
+          <p id="upload-name-note" class="small muted"></p>
+          <div class="btn-row">
+            <button id="create-on-github" class="btn solid" data-i18n="upload.create"></button>
+            <button id="copy-abc" class="btn sm" data-i18n="upload.copy"></button>
+            <button id="download-abc" class="btn sm" data-i18n="upload.downloadAbc"></button>
+          </div>
+          <ol class="steps">
+            <li data-i18n-html="upload.step1"></li>
+            <li data-i18n-html="upload.step2"></li>
+          </ol>
+        </div>
       </div>
     </section>
   </main>

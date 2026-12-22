@@ -72,12 +72,31 @@ export function boxParts(container) {
 /** 和弦格、段落按鈕共用的排練記號（A、B…） */
 export const rehearsal = label => `<span class="rehearsal">${esc(label)}</span>`;
 
+const prettyKey = k => (k || '').replace(/^([A-G])b/, '$1♭').replace(/^([A-G])#/, '$1♯');
+
+/** 曲目列表：預覽 → 本期曲目 → 其他曲目（各組內維持 loadData 排好的順序） */
 function renderTabs() {
-  $('song-tabs').innerHTML = state.songs.map((song, idx) => `
-    <button data-song="${idx}" class="${idx === state.songIndex ? 'is-on' : ''}">${
-      song.preview ? `<span class="tag">${t('scores.previewTag')}</span> ` : ''}${esc(song.title)}${
-      song.genre ? `<span class="g">${esc(song.genre)}</span>` : ''}</button>`).join('');
-  $('song-tabs').querySelector('.is-on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const item = (song, idx) => `<li><button data-song="${idx}" class="${idx === state.songIndex ? 'is-on' : ''}">
+    <span class="t">${song.preview ? `<span class="tag">${t('scores.previewTag')}</span>` : ''}${esc(song.title)}</span>
+    <span class="m">${[prettyKey(song.key), song.bpm ? `♩=${song.bpm}` : '', song.genre].filter(Boolean).map(esc).join(' · ')}</span>
+  </button></li>`;
+  const groups = [
+    { label: '', test: s => s.preview },
+    { label: t('scores.setlist'), test: s => !s.preview && s.inSetlist },
+    { label: t('scores.others'), test: s => !s.preview && !s.inSetlist },
+  ];
+  $('song-tabs').innerHTML = groups.map(g => {
+    const items = state.songs.map((s, i) => (g.test(s) ? item(s, i) : '')).join('');
+    return items ? `${g.label ? `<p class="label">${g.label}</p>` : ''}<ol>${items}</ol>` : '';
+  }).join('');
+  $('picker-current').textContent = state.song.title;
+  const on = $('song-tabs').querySelector('.is-on');
+  if (on && getComputedStyle($('song-picker')).position === 'sticky') {
+    // 只捲動列表本身，不捲動整頁
+    const box = $('song-picker');
+    const top = on.offsetTop - box.offsetTop;
+    if (top < box.scrollTop || top + on.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top - 40;
+  }
 }
 
 function renderInfo() {
@@ -87,7 +106,9 @@ function renderInfo() {
   $('song-meta').innerHTML = [
     t('scores.originalKey', { key: song.originalKey }),
     song.subtitle, song.genre,
-    t('scores.form', { n: chart.bars.length }),
+    chart.order.length !== chart.bars.length
+      ? t('common.barsPlayed', { n: chart.bars.length, played: chart.order.length })
+      : t('scores.form', { n: chart.bars.length }),
     `♩=${song.bpm}`,
   ].filter(Boolean).map(s => `<span>${esc(s)}</span>`).join('') +
     (song.reference ? `<a href="${esc(song.reference)}" target="_blank" rel="noopener noreferrer">${t('scores.youtube')}</a>` : '');
@@ -221,8 +242,17 @@ export function initScore() {
         btn.classList.remove('is-loading');
       }
     }
-    if (wanted === idx) state.set({ songIndex: idx });
+    if (wanted === idx) {
+      state.set({ songIndex: idx });
+      setPickerOpen(false);
+    }
   });
+  // 手機上：曲目列表平常收起來，點「曲目」展開
+  const setPickerOpen = open => {
+    $('song-picker').classList.toggle('open', open);
+    $('picker-toggle').setAttribute('aria-expanded', open);
+  };
+  $('picker-toggle').addEventListener('click', () => setPickerOpen(!$('song-picker').classList.contains('open')));
   document.querySelectorAll('.instrument-btn').forEach(btn =>
     btn.addEventListener('click', () => state.set({ instrument: btn.dataset.instrument }))
   );

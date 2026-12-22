@@ -1,5 +1,5 @@
 {
-  "$comment": "曲目補充資訊（選填）。曲譜本身放在 scores/<id>.mxl 或 .abc，上傳後就會自動出現在網站上；這裡只用來補上曲風、建議速度、練習提示等譜上沒有的資訊。id 要和檔名一致。英文版寫在每一筆的 en 裡（沒寫就顯示中文）。",
+  "$comment": "曲目補充資訊（選填）。曲譜本身放在 scores/<id>.abc（MXL 請先用樂譜頁的「新增樂譜」轉成 ABC），存進去後就會自動出現在網站上；這裡只用來補上曲風、建議速度、練習提示等譜上沒有的資訊。id 要和檔名一致。英文版寫在每一筆的 en 裡（沒寫就顯示中文）。",
   "songs": [
     {
       "id": "minor-swing",
@@ -9,11 +9,11 @@
       "feel": "pompe",
       "reference": "https://www.youtube.com/results?search_query=Minor+Swing+Django+Reinhardt",
       "compingTip": "練習乾脆俐落的 La Pompe 節奏：強調第 2、4 拍的短促和弦，刷完後左手立刻稍微放鬆來消音。",
-      "soloTip": "16 小節結構很對稱（Am6 - Dm6 - E7 - Am6）。可以用 A 和聲小音階（有 G#），或彈每個和弦的琶音，吉普賽味就出來了。",
+      "soloTip": "16 小節一循環，結構很對稱（Em - Am - B7 - Em）。可以用 E 和聲小音階（有 D#），或彈每個和弦的琶音，吉普賽味就出來了。",
       "en": {
         "subtitle": "A Django Reinhardt classic",
         "compingTip": "Work on a crisp la pompe: short, punchy chords on beats 2 and 4, then relax the fretting hand right away to mute the strings.",
-        "soloTip": "The 16-bar form is very symmetrical (Am6 – Dm6 – E7 – Am6). Try A harmonic minor (with the G#) or arpeggiate each chord for that gypsy sound."
+        "soloTip": "The 16-bar form is very symmetrical (Em – Am – B7 – Em). Try E harmonic minor (with the D#) or arpeggiate each chord for that gypsy sound."
       }
     },
     {

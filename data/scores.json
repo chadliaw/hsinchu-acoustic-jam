@@ -1,6 +1,13 @@
 {
-    "$comment":  "此檔由 scripts/build-scores.ps1 自動產生，請勿手動編輯。新增曲目只要在 scores/ 放 .mxl 或 .abc 檔。",
+    "$comment":  "此檔由 scripts/build-scores.ps1 自動產生，請勿手動編輯。新增曲目只要在 scores/ 放 .abc 檔。",
     "scores":  [
+                   {
+                       "id":  "autumn-leaves",
+                       "file":  "scores/autumn-leaves.abc",
+                       "title":  "Autumn Leaves (G minor)",
+                       "bpm":  null,
+                       "key":  "Gm"
+                   },
                    {
                        "id":  "blues-g",
                        "file":  "scores/blues-g.abc",
@@ -9,22 +16,15 @@
                        "key":  "G"
                    },
                    {
-                       "id":  "minor swing leadsheet",
-                       "file":  "scores/Minor Swing LeadSheet.mxl",
-                       "title":  "Minor Swing",
-                       "bpm":  null,
-                       "key":  "G"
-                   },
-                   {
                        "id":  "minor-swing",
                        "file":  "scores/minor-swing.abc",
                        "title":  "Minor Swing",
                        "bpm":  140,
-                       "key":  "Am"
+                       "key":  "Em"
                    },
                    {
-                       "id":  "misty leadsheet",
-                       "file":  "scores/Misty LeadSheet.mxl",
+                       "id":  "misty",
+                       "file":  "scores/misty.abc",
                        "title":  "Misty",
                        "bpm":  80,
                        "key":  "Eb"

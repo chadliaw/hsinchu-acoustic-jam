@@ -21,7 +21,7 @@
 │  ├─ tools.json      ← 小工具目錄（含外部連結）
 │  ├─ blog-categories.json ← 網誌分類
 │  └─ posts.json      ← 網誌索引（自動產生，勿手動編輯）
-├─ scores/            ← 每首歌的譜：.mxl / .musicxml / .abc
+├─ scores/            ← 每首歌的譜（.abc，檔名就是曲目代號）
 ├─ posts/*.md         ← 網誌文章（Markdown；英文版是 *.en.md）
 ├─ assets/
 │  ├─ css/main.css    ← 全站樣式（顏色、字體都在最上面的 :root）
@@ -37,7 +37,7 @@
 ├─ scripts/
 │  ├─ build-posts.ps1  ← 從 posts/*.md 產生網誌索引
 │  └─ build-scores.ps1 ← 從 scores/ 產生曲庫清單
-├─ assets/js/mxl.js   ← MusicXML / MXL → ABC 轉換器（在瀏覽器執行）
+├─ assets/js/mxl.js   ← MusicXML / MXL → ABC 轉換器（「新增樂譜」用，在瀏覽器執行）
 ├─ .github/workflows/pages.yml ← 自動部署（先產生兩份索引再上線）
 └─ serve.ps1          ← 本機預覽伺服器（啟動時會先產生索引）
 ```
@@ -78,13 +78,20 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
 - **網誌**：見下方「英文文章」。
 - **介面上的固定文字**（按鈕、標題、說明）在 `assets/js/i18n.js`，每一行是 `'key': ['中文', 'English']`。
 
-### 新增一首曲目（上傳 MXL 就好）
+### 新增一首曲目（網站的譜一律是 ABC）
+網站只讀 `scores/` 裡的 `.abc` 檔。MuseScore 的 MXL 只是「匯入格式」：先在網站上轉成 ABC，再把 ABC 存進 GitHub。
+
 1. 在 MuseScore（或 Finale、Sibelius、Dorico）完成 Lead Sheet：旋律＋**和弦記號（Chord Symbol）**，段落用**排練記號（Rehearsal Mark）** A、B…。
 2. 匯出：MuseScore 選「檔案 → 匯出 → MusicXML（.mxl）」。
-3. （建議）先到網站樂譜頁最下方的「新增樂譜」區塊拖曳檔案預覽，確認五線譜與和弦正確。
-4. 到 GitHub 的 `scores/` 資料夾 → **Add file → Upload files** 上傳。檔名用英文小寫與連字號，例如 `autumn-leaves.mxl`（檔名就是曲目代號，用於 `event.json` 的 setlist 與網址）。
-5. Commit 後約 1～2 分鐘就會出現在網站上。曲名、調性、拍號、速度都從譜檔讀取。
+3. 打開網站樂譜頁最下方的「**新增樂譜**」，把 .mxl 拖進去：
+   - 會轉成可以直接修改的 ABC 文字，下面有即時預覽；曲目列表最上面也會多一首「預覽」，可以試聽、移調、試和弦循環。
+   - 常改的地方：`K:` 調性（小調要寫 `K:Em`，MuseScore 常常沒標大小調）、`C:` 作曲者、`Q:1/4=120` 速度。
+   - 檔名會依曲名自動填好（英文小寫和連字號，例如 `autumn-leaves`）。檔名就是曲目代號，用於 `event.json` 的 setlist 與網址。
+4. 按「**在 GitHub 建立這個檔案**」：GitHub 會打開新增檔案的頁面，檔名和內容都已經填好，按 **Commit changes** 就完成了（需要先登入 GitHub）。
+5. 大約一分鐘後就會出現在網站上。曲名、調性、拍號、速度都從 ABC 讀取。
 6. （選填）在 `data/songs.json` 加一筆同 id 的資料，補上曲風、建議速度、伴奏型態（`feel`：`pompe` / `strum` / `pad`）、YouTube 參考、練習提示。英文的提示寫在那一筆的 `"en": { "compingTip": "…", "soloTip": "…" }`。
+
+**修改已經上線的譜**：到 GitHub 打開 `scores/<id>.abc`，按鉛筆圖示直接改，Commit 後就會更新。
 
 **MXL 轉換支援**：調號、拍號、速度、高音／低音譜號、臨時記號、附點、三連音等連音、延音線、和聲音、和弦記號（含 b9、#11、轉位低音）、排練記號 → 段落、反覆記號與 1./2. 房、終止線、文字標示、弱起小節、曲中換調、八分音符的 beam（照 MuseScore 裡的設定）。
 **不支援／會略過**：只取第一個樂器的第一個聲部（多聲部、鋼琴左手會略過）、歌詞、力度、倚音。移調樂器（例如 Bb 單簧管分譜）請匯出**音樂會音高（Concert Pitch）**版本。
@@ -98,16 +105,17 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
    Q:1/4=120
    K:Gm
    P:A
-   "Cm7"z G A B | "F7"e4 | ...
+   |: "Cm7"z G A B | "F7"e4 | ... |1 "D7"... :|2 "D7"... ||
    P:B
    ...
    ```
    - `K:` 決定原調（網站自動顯示「原調：G minor」）
    - `"Cm7"` 這種和弦記號會被「和弦循環伴奏」自動讀取
    - `P:A`、`P:B` 是段落標記，會出現在譜上、Form 段落地圖與循環段落按鈕
+   - `|:`、`:|` 是反覆記號，`[1`、`[2`（或 `|1`、`:|2`）是第 1、2 房。和弦格會照譜畫出反覆記號和房的括線，和弦循環會照實際順序彈（第一次走 1 房，回到反覆起點，第二次走 2 房）
    - 寫完可以先貼到 <https://editor.drawthedots.com> 檢查
 
-同一個代號同時有 `.mxl` 與 `.abc` 時，網站以 `.mxl` 為準。
+`scores/` 裡如果放了 .mxl，網站會略過它（部署紀錄裡會出現警告）。檔名以 `_` 開頭的 .abc 也會被略過，可以用來暫時下架一首歌。
 
 > ⚠️ 版權提醒：仍在版權保護期的歌曲，建議只放和弦進行與結構（或很短的動機），完整旋律請連到官方影音。
 

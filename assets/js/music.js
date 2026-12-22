@@ -105,8 +105,13 @@ export function parseMeter(abc) {
 }
 
 /**
- * 從 ABC 曲譜本體抽出「每小節的和弦」與段落（P: 標記）。
- * 回傳 { bars: [{ chords: ['Am6'], section: 'A' }], sections: [{ label, start, length }] }
+ * 從 ABC 曲譜本體抽出「每小節的和弦」、段落（P: 標記）與反覆記號。
+ * 回傳 {
+ *   bars: [{ chords: ['Am6'], section: 'A', repeatStart, repeatEnd, ending: 1 | 2 | null }],
+ *   sections: [{ label, start, length }],
+ *   order: [0, 1, 2, …]   // 實際演奏順序（反覆、1／2 房展開後的小節索引）
+ * }
+ * bars 是「譜上寫的小節」，一格對一格；弱起小節（開頭沒有和弦、只是帶入的音）不算在內。
  * 只抽和弦，不解析音符時值：同一小節有多個和弦時平均分配拍數。
  */
 export function extractChart(abc) {
@@ -114,48 +119,73 @@ export function extractChart(abc) {
   const bodyStart = lines.findIndex(l => /^K:/.test(l));
   const body = lines.slice(bodyStart + 1);
 
-  const bars = [];
+  let bars = [];
   let section = null;
   let current = [];
   let barHasContent = false;
   let lastChord = null;
+  let nextRepeatStart = false; // |: 之後的下一個小節是反覆起點
+  let ending = null;           // 目前所在的房（1 或 2）
 
   const closeBar = () => {
-    if (!barHasContent && current.length === 0) return;
+    if (!barHasContent && current.length === 0) return false;
     const chords = current.length ? current : lastChord ? [lastChord] : [];
-    bars.push({ chords, section });
+    bars.push({ chords, section, repeatStart: nextRepeatStart, repeatEnd: false, ending });
+    nextRepeatStart = false;
     if (current.length) lastChord = current[current.length - 1];
     current = [];
     barHasContent = false;
+    return true;
   };
+  const setSection = label => { closeBar(); section = label; ending = null; };
 
   for (const rawLine of body) {
     const line = rawLine.replace(/%.*$/, '');
     if (/^\s*$/.test(line)) continue;
     const field = /^([A-Za-z]):\s*(.*)$/.exec(line);
     if (field) {
-      if (field[1] === 'P') section = field[2].trim();
+      if (field[1] === 'P') setSection(field[2].trim());
       continue;
     }
-    // 移除行內欄位，例如 [P:B]，並記錄段落
-    const cleaned = line.replace(/\[([A-Za-z]):([^\]]*)\]/g, (_, k, v) => {
-      if (k === 'P') { closeBar(); section = v.trim(); }
-      return ' ';
-    });
-    const tokens = cleaned.match(/"[^"]*"|\|\]|\|\||\[\||:\|\]?|\|:|::|\|\d?|[^"|:]+/g) || [];
+    const tokens = line.match(/"[^"]*"|\[[A-Za-z]:[^\]]*\]|\|\]|\|\||\[\||:\|\d|:\|\]?|\|:|::|\|\d?|\[\d|[^"|:[]+|\[/g) || [];
     for (const tok of tokens) {
+      // 行內欄位，例如 [P:B]：依出現位置換段落，其他欄位略過
+      const inline = /^\[([A-Za-z]):([^\]]*)\]$/.exec(tok);
+      if (inline) { if (inline[1] === 'P') setSection(inline[2].trim()); continue; }
       if (tok.startsWith('"')) {
         const text = tok.slice(1, -1);
         if (/^[\^_<>@]/.test(text)) continue; // 文字註記，不是和弦
         if (parseChord(text)) current.push(text);
-      } else if (/^(\|\]|\|\||\[\||:\|\]?|\|:|::|\|\d?)$/.test(tok)) {
-        closeBar();
-      } else if (/[A-Ga-gz]/.test(tok)) {
-        barHasContent = true;
+        continue;
       }
+      const endNum = /^(?:\[|\||:\|)(\d)$/.exec(tok);    // [1、|1、:|2：下一個小節開始第幾房
+      if (tok === '::' || tok.startsWith(':|')) {         // 反覆終點（這一小節唱完要回去）
+        closeBar();
+        if (bars.length) bars[bars.length - 1].repeatEnd = true;
+        ending = null;
+        if (tok === '::') nextRepeatStart = true;
+      } else if (tok === '|:') {
+        closeBar();
+        ending = null;
+        nextRepeatStart = true;
+      } else if (tok === '||' || tok === '|]' || tok === '[|') {
+        closeBar();
+        ending = null;
+      } else if (tok === '|' || /^\|\d$/.test(tok)) {
+        closeBar();
+      }
+      if (endNum) { closeBar(); ending = Number(endNum[1]); continue; }
+      if (!/^[|:[]/.test(tok) && /[A-Ga-gz]/.test(tok)) barHasContent = true;
     }
+    // 第 2 房（以後的房）寫到行尾為止；第 1 房要等到反覆記號
+    if (ending && ending !== 1) { closeBar(); ending = null; }
   }
   closeBar();
+
+  // 弱起小節：第一小節沒有和弦、也不屬於任何段落，下一小節才進段落
+  if (bars.length > 1 && !bars[0].chords.length && !bars[0].section && bars[1].section) {
+    bars = bars.slice(1);
+  }
 
   // 整理段落區塊
   const sections = [];
@@ -166,5 +196,36 @@ export function extractChart(abc) {
     else sections.push({ label, start: i, length: 1 });
   });
 
-  return { bars, sections };
+  const chart = { bars, sections };
+  chart.order = playOrder(chart, 0, bars.length - 1);
+  return chart;
+}
+
+/**
+ * 第 from ~ to 小節的實際演奏順序：遇到反覆終點回到反覆起點（沒有起點就回到範圍開頭），
+ * 第二次經過時跳過第 1 房、改走第 2 房。範圍裡沒有第 2 房時不回頭（單純循環就好）。
+ */
+export function playOrder({ bars }, from, to) {
+  const order = [];
+  const done = new Set();
+  let i = from;
+  let start = from;
+  let pass = 1;
+  let afterEnding = false;
+  while (i <= to && order.length < 4000) {
+    const b = bars[i];
+    if (b.repeatStart && pass === 1) start = i;
+    if (b.ending === 1 && pass === 2) { i++; continue; }      // 第二次：跳過第 1 房
+    if (!b.ending && afterEnding) { pass = 1; afterEnding = false; }
+    order.push(i);
+    if (b.ending) afterEnding = true;
+    if (b.repeatEnd && !done.has(i)) {
+      done.add(i);
+      const hasSecond = bars.slice(i + 1, to + 1).some(x => x.ending && x.ending !== 1);
+      if (!b.ending || hasSecond) { i = start; pass = 2; afterEnding = false; continue; }
+    } else if (b.repeatEnd) pass = 1;
+    i++;
+  }
+  if (!order.length) for (let k = from; k <= to; k++) order.push(k);
+  return order;
 }

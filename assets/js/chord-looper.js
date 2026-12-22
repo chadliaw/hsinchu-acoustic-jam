@@ -1,6 +1,6 @@
 // 和弦進行循環播放：直接讀取目前曲目 .abc 裡的和弦，可選段落循環、伴奏型態與速度。
 import { state } from './state.js';
-import { extractChart, transposeChord, parseMeter, voicing } from './music.js';
+import { extractChart, playOrder, transposeChord, parseMeter, voicing } from './music.js';
 import { Scheduler, atTime, pluck } from './audio.js';
 import { playClick } from './metronome.js';
 import { rehearsal } from './score.js';
@@ -36,6 +36,7 @@ export function createChordLooper() {
   let pattern = 'pompe';
   let countIn = true;
   let bar = 0;
+  let seq = [];            // 循環範圍內的實際演奏順序（反覆、1／2 房展開後的小節索引）
 
   const scheduler = new Scheduler({
     onStep: (time, step) => {
@@ -48,8 +49,7 @@ export function createChordLooper() {
         return 60 / bpm;
       }
       const s = step - countInSteps;
-      const loopLen = loopEnd - loopStart + 1;
-      const barIdx = loopStart + Math.floor(s / beats) % loopLen;
+      const barIdx = seq[Math.floor(s / beats) % seq.length];
       const beat = s % beats;
       const { chords } = chart.bars[barIdx];
       if (chords.length) {
@@ -83,7 +83,9 @@ export function createChordLooper() {
   function render() {
     const flat = state.writtenPrefersFlat();
     const shift = state.visualShift;
-    $('loop-song').textContent = `${state.song.title} · ${meter.label ?? '4/4'} · ${t('common.bars', { n: chart.bars.length })}`;
+    $('loop-song').textContent = `${state.song.title} · ${meter.label ?? '4/4'} · ${chart.order.length !== chart.bars.length
+      ? t('common.barsPlayed', { n: chart.bars.length, played: chart.order.length })
+      : t('common.bars', { n: chart.bars.length })}`;
 
     // 段落快速選擇
     const whole = loopStart === 0 && loopEnd === chart.bars.length - 1;
@@ -95,15 +97,20 @@ export function createChordLooper() {
       }),
     ].join('');
 
-    // 和弦格（一行 4 小節，像 Real Book）
+    // 和弦格（一行 4 小節，像 Real Book）：一格就是譜上的一小節，畫出反覆記號與 1．2．房
     const sectionAt = new Map(chart.sections.map(s => [s.start, s]));
     $('loop-grid').innerHTML = chart.bars.map((b, i) => {
       const inLoop = i >= loopStart && i <= loopEnd;
       const sec = sectionAt.get(i);
       const chords = b.chords.map(c => esc(transposeChord(c, shift, flat))).join('&ensp;') || '%';
+      const prev = chart.bars[i - 1];
+      const endingStart = b.ending && !(prev?.ending === b.ending && !prev.repeatEnd);
+      const ending = b.ending
+        ? `<span class="ending ${endingStart ? 'first' : ''} ${sec?.label ? 'shift' : ''}">${endingStart ? `${b.ending}.` : ''}</span>` : '';
+      const cls = ['loop-bar', inLoop ? '' : 'out', b.repeatStart ? 'rs' : '', b.repeatEnd ? 're' : ''].filter(Boolean).join(' ');
       return `
-        <button data-bar="${i}" class="loop-bar ${inLoop ? '' : 'out'}">
-          ${sec?.label ? rehearsal(sec.label) : ''}<span class="n">${i + 1}</span>${chords}
+        <button data-bar="${i}" class="${cls}">
+          ${sec?.label ? rehearsal(sec.label) : ''}${ending}<span class="n">${i + 1}</span>${chords}
         </button>`;
     }).join('');
     $('loop-range').textContent = pendingEnd
@@ -126,7 +133,8 @@ export function createChordLooper() {
 
   async function start() {
     if (!chart.bars.length) return;
-    bar = loopStart;
+    seq = playOrder(chart, loopStart, loopEnd);
+    bar = seq[0];
     await scheduler.start();
     $('loop-toggle-text').textContent = t('looper.stop');
     $('loop-toggle').classList.add('is-live');

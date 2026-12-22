@@ -123,16 +123,24 @@ label.inline { display: inline-flex; align-items: center; gap: 8px; font-size: 1
 .split { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px 24px; flex-wrap: wrap; }
 
 /* ===== 樂譜頁 ===== */
-.song-tabs { display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid var(--ink); margin-top: 28px; scrollbar-width: none; }
-.song-tabs::-webkit-scrollbar { display: none; }
-.song-tabs button { flex: none; background: none; border: 1px solid transparent; border-bottom: 0; padding: 6px 14px 4px; font-size: 15px; margin-bottom: -1px; white-space: nowrap; }
-.song-tabs button:hover { background: var(--paper-2); }
-.song-tabs button.is-on { border-color: var(--ink); background: var(--paper); font-weight: 600; }
-.song-tabs .g { color: var(--faint); font-size: 12px; margin-left: 6px; }
-.song-tabs button.is-loading { color: var(--faint); cursor: progress; }
-.song-tabs button.is-loading::after { content: " …"; }
+/* 樂譜頁：左邊曲目列表、右邊譜 */
+.score-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 32px; align-items: start; margin-top: 28px; }
+.score-main { min-width: 0; }
+.song-picker { position: sticky; top: 72px; max-height: calc(100vh - 90px); overflow-y: auto; border-top: 2px solid var(--ink); }
+.picker-toggle { display: none; }
+.song-list .label { margin: 14px 0 2px; }
+.song-list ol { list-style: none; margin: 0; padding: 0; }
+.song-list button { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--soft); padding: 7px 8px 6px; line-height: 1.35; }
+.song-list button:hover { background: var(--paper-2); }
+.song-list .t { display: block; font-size: 15px; }
+.song-list .m { display: block; font-family: var(--hand); font-size: 13px; color: var(--faint); margin-top: 1px; }
+.song-list button.is-on { background: var(--ink); color: var(--paper); }
+.song-list button.is-on .m { color: var(--soft); }
+.song-list button.is-loading { cursor: progress; }
+.song-list button.is-loading .t::after { content: " …"; }
+.song-list .tag { font-size: 11px; padding: 0 4px; margin-right: 4px; }
 
-.song-head { margin-top: 22px; }
+.song-head { margin-top: 0; }
 .song-title { font-family: var(--hand); font-weight: 700; font-size: 44px; line-height: 1.1; margin: 0; }
 .song-meta { color: var(--faint); font-size: 15px; margin: 4px 0 0; }
 .song-meta > * + *::before { content: " · "; color: var(--soft); }
@@ -160,12 +168,28 @@ label.inline { display: inline-flex; align-items: center; gap: 8px; font-size: 1
 
 /* 和弦格：像 Real Book 一樣，一行四小節、小節線分隔 */
 .chart-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-left: 2px solid var(--ink); margin: 18px 0 8px; }
-.chart-grid button { position: relative; min-height: 64px; background: transparent; border: 0; border-right: 2px solid var(--ink); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); margin-top: 12px; padding: 14px 8px 6px; font-family: var(--hand); font-size: 21px; line-height: 1.2; text-align: left; }
+.chart-grid button { position: relative; min-height: 64px; background: transparent; border: 0; border-right: 2px solid var(--ink); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); margin-top: 18px; padding: 14px 8px 6px; font-family: var(--hand); font-size: 21px; line-height: 1.2; text-align: left; }
 .chart-grid button:hover { background: var(--paper-2); }
 .chart-grid button.out { color: #b4ab9b; }
 .chart-grid button.now { background: #f0d9cf; box-shadow: inset 0 -3px 0 var(--mark); }
 .chart-grid .n { position: absolute; top: 1px; right: 5px; font-size: 11px; font-family: var(--serif); color: var(--faint); }
-.chart-grid .rehearsal { position: absolute; top: -12px; left: -2px; }
+.chart-grid .rehearsal { position: absolute; top: -14px; left: -2px; z-index: 1; }
+/* 反覆記號：粗線＋兩個點（|: 畫在格子左邊、:| 畫在右邊） */
+.chart-grid button.rs { padding-left: 20px; box-shadow: inset 4px 0 0 var(--ink); }
+.chart-grid button.re { padding-right: 20px; box-shadow: inset -4px 0 0 var(--ink); }
+.chart-grid button.rs.re { box-shadow: inset 4px 0 0 var(--ink), inset -4px 0 0 var(--ink); }
+.chart-grid button.rs::before, .chart-grid button.re::after {
+  content: ""; position: absolute; top: calc(50% - 8px); width: 4px; height: 4px; border-radius: 50%;
+  background: var(--ink); box-shadow: 0 11px 0 var(--ink);
+}
+.chart-grid button.rs::before { left: 7px; }
+.chart-grid button.re::after { right: 7px; }
+.chart-grid button.now.rs { box-shadow: inset 4px 0 0 var(--ink), inset 0 -3px 0 var(--mark); }
+.chart-grid button.now.re { box-shadow: inset -4px 0 0 var(--ink), inset 0 -3px 0 var(--mark); }
+/* 1．2．房：格子上方的括線 */
+.chart-grid .ending { position: absolute; top: -16px; left: -2px; right: -2px; height: 15px; border-top: 1.5px solid var(--ink); font: 700 12px/1 var(--hand); padding: 1px 0 0 4px; text-align: left; }
+.chart-grid .ending.first { border-left: 1.5px solid var(--ink); }
+.chart-grid .ending.shift { padding-left: 26px; }
 .looper-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; padding-top: 14px; border-top: 1px solid var(--soft); margin-top: 14px; }
 .looper-controls .bpm { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 12px; font-size: 14px; }
 .looper-controls .bpm output { font-family: var(--hand); font-size: 20px; min-width: 2.5ch; text-align: right; }
@@ -175,6 +199,15 @@ label.inline { display: inline-flex; align-items: center; gap: 8px; font-size: 1
 .dropzone .clef { font-size: 34px; line-height: 1; }
 .ok { color: #2f5d3a; font-weight: 600; }
 .err { color: var(--mark); font-weight: 600; }
+.converter { margin-top: 18px; }
+.converter textarea { margin-top: 4px; min-height: 220px; resize: vertical; }
+#upload-paper svg { width: 100% !important; height: auto !important; max-width: 100%; }
+.conv-save { margin-top: 18px; }
+.filename { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 15px; }
+.filename .path { font-family: var(--mono); font-size: 14px; }
+.filename input { font: inherit; width: 16em; max-width: 60vw; background: transparent; border: 0; border-bottom: 1px solid var(--ink); padding: 2px 4px; }
+#upload-name-note { margin: 4px 0 10px; }
+#upload-name-note.err { color: var(--mark); }
 .steps { padding-left: 1.3em; margin: 10px 0; font-size: 15px; }
 .steps li { margin: 4px 0; }
 details summary { cursor: pointer; color: var(--faint); font-size: 14px; }
@@ -273,6 +306,15 @@ details summary { cursor: pointer; color: var(--faint); font-size: 14px; }
 /* ===== 手機與平板 ===== */
 @media (max-width: 860px) {
   .cof { grid-template-columns: 1fr; }
+  /* 曲目列表收到譜的上方，平常只顯示目前曲目，點一下展開 */
+  .score-layout { grid-template-columns: 1fr; margin-top: 20px; }
+  .song-picker { position: static; max-height: none; overflow: visible; margin-bottom: 22px; border-bottom: 1px solid var(--ink); }
+  .picker-toggle { display: flex; align-items: baseline; gap: 8px; width: 100%; background: none; border: 0; padding: 9px 2px; text-align: left; font-size: 15px; }
+  .picker-toggle b { font-family: var(--hand); font-size: 19px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .picker-toggle .caret { transition: transform .15s; }
+  .song-picker.open .caret { transform: rotate(180deg); }
+  .song-list { display: none; padding-bottom: 10px; }
+  .song-picker.open .song-list { display: block; }
 }
 @media (max-width: 720px) {
   .wrap { padding: 0 16px; }
