@@ -32,6 +32,7 @@ jobs:
         run: |
           ./scripts/build-posts.ps1
           ./scripts/build-scores.ps1
+          ./scripts/build-practice.ps1
 
       - uses: actions/configure-pages@v5
 

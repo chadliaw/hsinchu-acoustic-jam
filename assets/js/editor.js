@@ -1,20 +1,19 @@
-// 樂譜編輯器：新增（MXL → ABC）與編輯現有曲目，並可直接從網站存回 GitHub。
-// 網站是純靜態的，存檔用 GitHub 的 Contents API；每位編輯者在自己的瀏覽器裡放一把
-// 只能改這個 repo 內容的金鑰（fine-grained personal access token），金鑰不會出現在網站程式裡。
+// 樂譜編輯器：新增（MXL → ABC）與編輯現有曲目，並可直接從網站存回 GitHub（見 github.js）。
 import { makeSong, sortSongs } from './data.js';
 import { state } from './state.js';
-import { fetchJson, showToast } from './ui.js';
+import { showToast } from './ui.js';
 import { ABC_FORMAT, boxParts } from './score.js';
 import { scoreToAbc } from './mxl.js';
 import { extractChart } from './music.js';
+import {
+  getSite, hasToken, getFile, putFile, saveTextFile, commitLink, sameText, slugify, VALID_NAME,
+  mountTokenBox, revealTokenBox,
+} from './github.js';
 import { t, esc } from './i18n.js';
 
 const $ = id => document.getElementById(id);
-const TOKEN_KEY = 'hsj-gh-token';
 const JSZIP_URL = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
-const VALID_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-let site = { repo: 'chadliaw/hsinchu-acoustic-jam', branch: 'main' };
 /** 正在編輯的現有曲目：{ song, original }；新增曲目時為 null */
 let editing = null;
 let editTimer = null;
@@ -23,19 +22,6 @@ let editTimer = null;
 const abcField = (abc, f) => (new RegExp(`^${f}:\\s*(.+)$`, 'm').exec(abc) || [])[1]?.trim() || '';
 const currentAbc = () => $('upload-abc').value;
 const currentName = () => $('upload-name').value.trim();
-const sameText = (a, b) => a.replace(/\r/g, '').trimEnd() === b.replace(/\r/g, '').trimEnd();
-
-/** 曲名 → 建議檔名：英文小寫、數字、連字號 */
-const slugify = s => (s || '').toLowerCase()
-  .replace(/\(.*?\)|\[.*?\]/g, ' ')
-  .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
-  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-
-const toBase64 = s => { let bin = ''; new TextEncoder().encode(s).forEach(b => { bin += String.fromCharCode(b); }); return btoa(bin); };
-const fromBase64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
-
-const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; } };
-const setToken = v => { try { v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY); } catch { /* 無痕模式 */ } };
 
 let jszipLoading = null;
 /** JSZip 只有轉換 .mxl 時才需要，等用到再下載，一般訪客不用載入 */
@@ -51,62 +37,10 @@ function loadJsZip() {
   return jszipLoading;
 }
 
-// ===== GitHub API =====
-const api = path => `https://api.github.com/repos/${site.repo}${path}`;
-const ghHeaders = token => ({
-  Authorization: `Bearer ${token}`,
-  Accept: 'application/vnd.github+json',
-  'X-GitHub-Api-Version': '2022-11-28',
-});
-
-/** 把 GitHub 的錯誤轉成看得懂的話 */
-async function ghError(res) {
-  let detail = '';
-  try { detail = (await res.json()).message || ''; } catch { /* 沒有內容 */ }
-  if (res.status === 401) return t('editor.errToken');
-  if (res.status === 403 || res.status === 404) return t('editor.errPermission');
-  if (res.status === 409 || res.status === 422) return t('editor.errConflict');
-  return t('editor.errOther', { status: res.status, detail });
-}
-
-/** 讀 GitHub 上最新的檔案：{ sha, text }；檔案不存在時回傳 null */
-async function getFile(path) {
-  const res = await fetch(`${api(`/contents/${path}`)}?ref=${encodeURIComponent(site.branch)}`, { headers: ghHeaders(getToken()), cache: 'no-store' });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(await ghError(res));
-  const file = await res.json();
-  return { sha: file.sha, text: file.content ? fromBase64(file.content) : '' };
-}
-
-/** 寫入（新增或覆蓋）一個檔案，回傳 GitHub 的結果（含這次 commit 的連結） */
-async function putFile(path, text, sha, message) {
-  const res = await fetch(api(`/contents/${path}`), {
-    method: 'PUT',
-    headers: { ...ghHeaders(getToken()), 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      message,
-      content: toBase64(text.endsWith('\n') ? text : `${text}\n`),
-      branch: site.branch,
-      ...(sha ? { sha } : {}),
-    }),
-  });
-  if (!res.ok) throw new Error(await ghError(res));
-  return res.json();
-}
-
+// ===== 存到 GitHub =====
 /** 存譜：先讀 GitHub 上的最新版本，確認沒有被別人改過，再寫入 */
-async function saveToGitHub({ name, abc, isNew, original }) {
-  const path = `scores/${name}.abc`;
-  const cur = await getFile(path);
-  if (cur) {
-    if (isNew) throw new Error(t('editor.errExists', { name }));
-    // 打開編輯器之後，GitHub 上的檔案被改過（別人存過、或剛從 GitHub 改過還沒部署）：不要蓋掉
-    if (original != null && !sameText(cur.text, original)) throw new Error(t('editor.errChanged'));
-  } else if (!isNew) {
-    throw new Error(t('editor.errMissing', { path }));
-  }
-  return putFile(path, abc, cur?.sha, `${isNew ? 'Add' : 'Update'} ${path} from the website`);
-}
+const saveToGitHub = ({ name, abc, isNew, original }) =>
+  saveTextFile({ path: `scores/${name}.abc`, text: abc, isNew, original });
 
 /**
  * 存曲目資訊：只改 data/songs.json 裡這一首的那一筆，其他曲子的資料照原樣保留。
@@ -201,11 +135,7 @@ function renderHead() {
 }
 
 function renderToken() {
-  const has = !!getToken();
-  $('token-state').textContent = has ? t('editor.tokenSet') : t('editor.tokenNotSet');
-  $('token-state').className = has ? 'ok' : 'muted';
-  $('save-to-site').textContent = t(has ? 'editor.save' : 'editor.saveNeedsToken');
-  $('token-steps').innerHTML = t('editor.tokenSteps', { repo: esc(site.repo.split('/')[1] || site.repo) });
+  $('save-to-site').textContent = t(hasToken() ? 'editor.save' : 'editor.saveNeedsToken');
 }
 
 /** 檔名檢查：格式、是否和現有曲子撞名（編輯現有曲目時不能改檔名） */
@@ -357,9 +287,8 @@ async function convertFile(file) {
 }
 
 async function onSave() {
-  if (!getToken()) {
-    $('token-box').open = true;
-    $('token-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (!hasToken()) {
+    revealTokenBox();
     setStatus(t('editor.needToken'), 'muted');
     return;
   }
@@ -374,8 +303,6 @@ async function onSave() {
   const btn = $('save-to-site');
   btn.disabled = true;
   setStatus(t('editor.saving'), 'muted');
-  const commitLink = r => (r?.commit?.html_url
-    ? ` <a href="${esc(r.commit.html_url)}" target="_blank" rel="noopener noreferrer">${t('editor.viewCommit')}</a>` : '');
   let link = '';
   let abcSaved = false;
   try {
@@ -412,28 +339,8 @@ async function onSave() {
   }
 }
 
-async function onTokenSave() {
-  const value = $('token-input').value.trim();
-  const msg = $('token-msg');
-  if (!value) return;
-  msg.className = 'small muted';
-  msg.textContent = t('editor.tokenChecking');
-  try {
-    const res = await fetch(api(''), { headers: ghHeaders(value), cache: 'no-store' });
-    if (!res.ok) throw new Error(await ghError(res));
-    setToken(value);
-    $('token-input').value = '';
-    msg.className = 'small ok';
-    msg.textContent = `✓ ${t('editor.tokenOk')}`;
-    renderToken();
-  } catch (err) {
-    msg.className = 'small err';
-    msg.textContent = `✗ ${err.message || t('editor.errNetwork')}`;
-  }
-}
-
 export function initEditor() {
-  fetchJson('data/site.json').then(s => { site = s; renderToken(); }).catch(() => {});
+  mountTokenBox($('token-slot'), renderToken);
   renderToken();
 
   $('edit-song').addEventListener('click', () => openEditor(state.song));
@@ -472,6 +379,7 @@ export function initEditor() {
   $('create-on-github').addEventListener('click', async () => {
     if (!checkName()) return;
     const copied = await copyAbc();
+    const site = getSite();
     if (editing) {
       // GitHub 的編輯頁不能預先填內容：先複製，打開後全選貼上
       window.open(`https://github.com/${site.repo}/edit/${site.branch}/scores/${currentName()}.abc`, '_blank', 'noopener');
@@ -498,15 +406,6 @@ export function initEditor() {
     a.click();
     URL.revokeObjectURL(a.href);
     showToast(t('upload.downloaded'));
-  });
-
-  $('token-save').addEventListener('click', onTokenSave);
-  $('token-input').addEventListener('keydown', e => { if (e.key === 'Enter') onTokenSave(); });
-  $('token-clear').addEventListener('click', () => {
-    setToken('');
-    $('token-msg').className = 'small muted';
-    $('token-msg').textContent = t('editor.tokenCleared');
-    renderToken();
   });
 
   $('score-file').addEventListener('change', e => { const f = e.target.files[0]; if (f) convertFile(f); e.target.value = ''; });

@@ -9,6 +9,7 @@
 | --- | --- |
 | `index.html` | 首頁：本期聚會、三大板塊入口、最新文章、合奏禮儀 |
 | `scores.html` | 樂譜：五線譜＋和弦記號、C/Bb/Eb 記譜、升降 Key、試聽、和弦循環伴奏 |
+| `practice.html` | 練習：Lick、音階模進、琶音……循環播放、自動跑 12 個調、調速度、節拍器、吉他六線譜 |
 | `tools.html` | 小工具：工具目錄（本站＋外部）、五度圈、音階查詢、節拍器 |
 | `blog.html` / `post.html` | 網誌：分類列表、Markdown 文章（可嵌入可播放樂譜） |
 
@@ -16,12 +17,14 @@
 ├─ data/
 │  ├─ event.json      ← 本期聚會資訊（每期改這裡）
 │  ├─ scores.json     ← 曲庫清單（自動產生，勿手動編輯）
+│  ├─ practice.json   ← 練習清單（自動產生，勿手動編輯）
 │  ├─ songs.json      ← 曲目補充資訊（選填：曲風、提示、參考連結；可用「✎ 編輯這首」的表單修改）
 │  ├─ site.json       ← 網站設定（GitHub repo 名稱）
 │  ├─ tools.json      ← 小工具目錄（含外部連結）
 │  ├─ blog-categories.json ← 網誌分類
 │  └─ posts.json      ← 網誌索引（自動產生，勿手動編輯）
 ├─ scores/            ← 每首歌的譜（.abc，檔名就是曲目代號）
+├─ practice/          ← 每個練習的譜（.abc；分類、風格、難度寫在檔頭的註解行）
 ├─ posts/*.md         ← 網誌文章（Markdown；英文版是 *.en.md）
 ├─ assets/
 │  ├─ css/main.css    ← 全站樣式（顏色、字體都在最上面的 :root）
@@ -33,13 +36,16 @@
 │     ├─ theory.js    ← 音階定義（含正確拼法）、五度圈資料
 │     ├─ audio.js     ← 共用 AudioContext、前瞻排程器、撥弦音色
 │     ├─ editor.js    ← 樂譜編輯器：新增（MXL → ABC）、編輯、直接存回 GitHub
+│     ├─ github.js    ← 從網站存檔到 GitHub（金鑰設定、防止蓋掉別人的修改；樂譜頁和練習頁共用）
+│     ├─ practice-*.js ← 練習頁：資料格式、播放器（循環、12 個調）、編輯器
 │     ├─ score.js / chord-looper.js / metronome.js / state.js
 │     └─ ui.js        ← 共用導覽列、頁尾、報名彈窗
 ├─ scripts/
 │  ├─ build-posts.ps1  ← 從 posts/*.md 產生網誌索引
-│  └─ build-scores.ps1 ← 從 scores/ 產生曲庫清單
+│  ├─ build-scores.ps1 ← 從 scores/ 產生曲庫清單
+│  └─ build-practice.ps1 ← 從 practice/ 產生練習清單
 ├─ assets/js/mxl.js   ← MusicXML / MXL → ABC 轉換器（「新增樂譜」用，在瀏覽器執行）
-├─ .github/workflows/pages.yml ← 自動部署（先產生兩份索引再上線）
+├─ .github/workflows/pages.yml ← 自動部署（先產生索引再上線）
 └─ serve.ps1          ← 本機預覽伺服器（啟動時會先產生索引）
 ```
 
@@ -136,6 +142,41 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
 `scores/` 裡如果放了 .mxl，網站會略過它（部署紀錄裡會出現警告）。檔名以 `_` 開頭的 .abc 也會被略過，可以用來暫時下架一首歌。
 
 > ⚠️ 版權提醒：仍在版權保護期的歌曲，建議只放和弦進行與結構（或很短的動機），完整旋律請連到官方影音。
+
+### 新增或修改練習（Lick、音階模進、琶音）
+
+**在網站上**：到「練習」頁，按列表下方的「**＋ 新增練習**」，或在練習下方按「**✎ 編輯這個練習**」。
+- 上面寫 ABC（速度 `Q:`、調性 `K:`；和弦寫在音符前的引號裡，例如 `"Am6"`，播放時會一起伴奏），下面的表單填分類、難度、風格、中英文說明。
+- 改了上方的譜會即時跟著變，按「儲存到網站」就會存進 `practice/<檔名>.abc`。
+- 金鑰和樂譜頁共用：同一台裝置設定過一次就好。
+- 跟樂譜一樣，如果 GitHub 上的檔案在你打開之後被改過，網站會停下來不蓋掉。
+
+**直接改檔案**也可以：每個練習是 `practice/` 裡的一個 `.abc` 檔，分類、風格、難度、說明寫在檔頭的註解行（`%` 開頭，不影響譜面）：
+
+```
+X:1
+T:Am6 Arpeggio
+%type: arpeggio
+%style: Gypsy Jazz, Blues
+%level: 1
+%note: 中文說明
+%note-en: English description
+M:4/4
+L:1/8
+Q:1/4=90
+K:Am
+"Am6"A,CE^F Ace^f | a^fec A^FEC |]
+```
+
+- `type`（列表依這個分組）：`lick`（樂句）、`scale`（音階模進）、`arpeggio`（琶音）、`rhythm`（節奏）、`technique`（技巧）、`other`。
+- `level`：`1` 入門、`2` 中級、`3` 進階。
+- `style`：可以填好幾個，用逗號分開；練習頁上方的篩選按鈕就是從這裡來的。
+
+**練習頁的功能**
+- 循環播放沒有空檔；「調性」選 12 個調時，會依五度圈（C F B♭ E♭…）或每次升半音自動換調，譜面也會跟著換，「每個調」設定每個調重複幾次。
+- 速度可以隨時調（播放中也可以），節拍器、預備拍可以開關；空白鍵開始／停止。
+- 「吉他六線譜」由 ABCjs 自動排指法（不一定是最順手的把位），只在 C 譜顯示。
+- 網址會記住練習、樂器、移調、六線譜設定，可以直接分享。
 
 ### 新增外部小工具
 在 `data/tools.json` 加一筆 `"type": "external"`，填 `title`、`href`、`description`、`tags`、`source`，英文寫在 `"en": { "title": …, "description": …, "tags": [ … ] }`。

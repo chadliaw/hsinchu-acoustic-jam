@@ -1,0 +1,11 @@
+X:1
+T:Chromatic Warm-up
+%type: technique
+%level: 1
+%note: 暖手用的半音階：每根手指負責一格（1-2-3-4），上去再下來。重點是每個音一樣大聲、一樣長，速度其次。
+%note-en: A chromatic warm-up: one finger per fret (1-2-3-4), up and back down. Aim for every note equally loud and even; speed comes later.
+M:4/4
+L:1/8
+Q:1/4=80
+K:C
+EF^FG A_B=Bc | cB_BA _AG_GF | EF^FG A_B=Bc | cB_BA _AG_GF |]

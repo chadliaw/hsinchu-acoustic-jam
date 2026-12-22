@@ -1,0 +1,12 @@
+X:1
+T:Am6 Arpeggio
+%type: arpeggio
+%style: Gypsy Jazz
+%level: 1
+%note: 吉普賽爵士最常用的聲響：小三和弦加上大六度（A C E F#）。先慢慢彈到每個音都清楚，再一點一點加快。
+%note-en: The signature gypsy-jazz sound: a minor triad plus the major sixth (A C E F#). Play it slowly until every note rings clearly, then speed up a little at a time.
+M:4/4
+L:1/8
+Q:1/4=90
+K:Am
+"Am6"A,CE^F Ace^f | a^fec A^FEC | "Am6"A,CE^F Ace^f | a8 |]

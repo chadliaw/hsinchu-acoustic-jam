@@ -142,18 +142,7 @@
           <p id="save-status" class="small" aria-live="polite"></p>
 
           <!-- 網站直接存檔：每個編輯者在自己的瀏覽器裡放一把 GitHub 金鑰 -->
-          <details id="token-box" class="token-box">
-            <summary><span data-i18n="editor.tokenTitle"></span> <span id="token-state" class="muted"></span></summary>
-            <p class="small" data-i18n="editor.tokenWhy"></p>
-            <ol id="token-steps" class="steps small"></ol>
-            <div class="token-row">
-              <input id="token-input" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
-              <button id="token-save" class="btn sm" data-i18n="editor.tokenSave"></button>
-              <button id="token-clear" class="btn sm" data-i18n="editor.tokenClear"></button>
-            </div>
-            <p id="token-msg" class="small"></p>
-            <p class="small muted" data-i18n="editor.tokenNote"></p>
-          </details>
+          <div id="token-slot"></div>
         </div>
 
         <p class="label" style="margin:18px 0 0" data-i18n="upload.livePreview"></p>

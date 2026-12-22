@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <title>練習｜Hsinchu Acoustic Jam</title>
+  <meta name="i18n-title" content="practice.title">
+  <meta name="description" content="Lick、音階模進、琶音練習：可循環、可自動跑 12 個調、可顯示吉他六線譜。Licks, scale patterns and arpeggios with looping, 12-key practice and guitar tab.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script type="module" src="assets/js/pages/practice.js"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="wrap">
+    <section id="practice">
+      <h1 class="title" data-i18n="practice.title"></h1>
+      <p class="lede" data-i18n="practice.intro"></p>
+
+      <!-- 篩選：風格、難度 -->
+      <div id="ex-filters" class="ex-filters"></div>
+
+      <div class="score-layout">
+      <aside id="song-picker" class="song-picker">
+        <button id="picker-toggle" class="picker-toggle" aria-expanded="false" aria-controls="ex-list">
+          <span class="muted" data-i18n="practice.list"></span> <b id="picker-current"></b> <span class="caret" aria-hidden="true">▾</span>
+        </button>
+        <nav id="ex-list" class="song-list"></nav>
+        <p class="ex-new"><button id="new-ex" class="linkbtn" data-i18n="practice.new"></button></p>
+      </aside>
+
+      <div class="score-main">
+        <div class="song-head split">
+          <div>
+            <h2 id="ex-title" class="song-title">&nbsp;</h2>
+            <p id="ex-meta" class="song-meta"></p>
+          </div>
+          <div class="controls">
+            <div class="seg">
+              <span class="seg-label" data-i18n="scores.part"></span>
+              <button data-instrument="c" class="instrument-btn">C</button>
+              <button data-instrument="bb" class="instrument-btn">B♭</button>
+              <button data-instrument="eb" class="instrument-btn">E♭</button>
+            </div>
+            <div class="seg">
+              <span class="seg-label" data-i18n="scores.key"></span>
+              <button id="transpose-down" data-i18n-title="scores.down" data-i18n-aria="scores.down">−</button>
+              <button id="transpose-reset" data-i18n-title="scores.reset" data-i18n-aria="scores.reset"><output id="transpose-display">0</output></button>
+              <button id="transpose-up" data-i18n-title="scores.up" data-i18n-aria="scores.up">+</button>
+            </div>
+            <label class="inline"><input id="show-tab" type="checkbox"> <span data-i18n="practice.tab"></span></label>
+          </div>
+        </div>
+
+        <p id="ex-note" class="ex-note"></p>
+        <p id="key-summary" class="key-summary"></p>
+
+        <div class="paper"><div id="paper"></div></div>
+        <p class="source-link"><a id="ex-source" class="hidden muted" download></a><button id="edit-ex" class="linkbtn" data-i18n="practice.editThis"></button></p>
+
+        <!-- 練習設定 -->
+        <div class="looper-controls practice-controls">
+          <label class="inline"><span data-i18n="practice.keys"></span>
+            <select id="key-mode">
+              <option value="one" data-i18n="practice.keysOne"></option>
+              <option value="fourths" data-i18n="practice.keysFourths"></option>
+              <option value="chromatic" data-i18n="practice.keysChromatic"></option>
+            </select></label>
+          <label class="inline"><span data-i18n="practice.repeats"></span>
+            <select id="key-repeats"><option>1</option><option selected>2</option><option>4</option></select></label>
+          <label class="bpm"><button id="bpm-down" class="btn sm" aria-label="−5">−</button><output id="bpm-value">100</output> BPM
+            <input id="bpm" type="range" min="40" max="260" value="100"><button id="bpm-up" class="btn sm" aria-label="+5">+</button></label>
+          <label class="inline"><input id="click-on" type="checkbox" checked> <span data-i18n="practice.click"></span></label>
+          <label class="inline"><input id="countin-on" type="checkbox" checked> <span data-i18n="looper.countIn"></span></label>
+          <button id="play-btn" class="btn solid"><span id="play-icon">▶</span> <span id="play-text" data-i18n="practice.play"></span></button>
+        </div>
+        <p id="run-status" class="muted small run-status" aria-live="polite"></p>
+      </div><!-- /score-main -->
+      </div><!-- /score-layout -->
+    </section>
+
+    <!-- 新增／編輯練習 -->
+    <section id="ex-editor" class="sec hidden">
+      <div id="editor-head" class="editor-head"></div>
+      <p class="small muted" data-i18n-html="practice.editorHelp"></p>
+
+      <label class="label" for="ex-abc" data-i18n="upload.abcLabel"></label>
+      <textarea id="ex-abc" rows="12" spellcheck="false" autocomplete="off"></textarea>
+      <p id="ex-abc-msg" class="small"></p>
+
+      <fieldset class="meta-form">
+        <legend data-i18n="practice.info"></legend>
+        <div class="meta-grid">
+          <label><span data-i18n="practice.type"></span> <select id="ex-type"></select></label>
+          <label><span data-i18n="practice.level"></span> <select id="ex-level"></select></label>
+          <label class="wide"><span data-i18n="practice.style"></span>
+            <input id="ex-style" list="ex-style-list" autocomplete="off" data-i18n-placeholder="practice.stylePh"><datalist id="ex-style-list"></datalist></label>
+          <label><span data-i18n="practice.note"></span> <textarea id="ex-note-zh" rows="3"></textarea></label>
+          <label><span data-i18n="practice.noteEn"></span> <textarea id="ex-note-en" rows="3"></textarea></label>
+        </div>
+      </fieldset>
+
+      <div class="conv-save">
+        <label class="filename"><span data-i18n="upload.fileName"></span> <span class="path">practice/<input id="ex-name" type="text" spellcheck="false" autocomplete="off">.abc</span></label>
+        <p id="ex-name-note" class="small muted"></p>
+        <div class="btn-row">
+          <button id="ex-save" class="btn solid" data-i18n="editor.save"></button>
+          <button id="ex-revert" class="btn sm hidden" data-i18n="editor.revert"></button>
+          <button id="ex-copy" class="btn sm" data-i18n="upload.copy"></button>
+          <button id="ex-download" class="btn sm" data-i18n="upload.downloadAbc"></button>
+        </div>
+        <p id="save-status" class="small" aria-live="polite"></p>
+        <div id="token-slot"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

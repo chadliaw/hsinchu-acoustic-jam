@@ -1,0 +1,332 @@
+// 練習頁：Lick、音階模進、琶音……列表（依分類分組、可依風格和難度篩選）＋ 譜 ＋ 練習播放器。
+import { loadExercises, loadAbc, TYPES, LEVELS, sortExercises } from '../practice-data.js';
+import { createPlayer, keyPlan, wrapShift, withTempo } from '../practice-player.js';
+import { initPracticeEditor } from '../practice-editor.js';
+import { ABC_FORMAT, abcLayout } from '../score.js';
+import { INSTRUMENTS } from '../state.js';
+import { parseKey, keyName, mod12, extractChart } from '../music.js';
+import { initLayout, showToast, scrollToHash } from '../ui.js';
+import { t, esc } from '../i18n.js';
+
+const $ = id => document.getElementById(id);
+initLayout('practice');
+
+const TUNING = ['E,', 'A,', 'D', 'G', 'B', 'e'];
+const prettyKey = k => (k || '').replace(/^([A-G])b/, '$1♭').replace(/^([A-G])#/, '$1♯');
+
+const view = {
+  list: [],
+  current: null,       // 目前顯示的練習
+  keyShift: 0,         // 音樂會調的升降（實際發聲）
+  instrument: 'c',
+  tab: false,
+  style: '',           // 篩選：風格（空字串 = 全部）
+  level: 0,            // 篩選：難度（0 = 全部）
+  bpm: 100,
+  shown: 0,            // 譜面目前畫的是哪個移調（播放 12 個調時會變）
+  timings: [],
+};
+const player = createPlayer();
+
+// ===== 網址：?ex=am6-arpeggio&inst=bb&shift=2&tab=1 =====
+function readUrl() {
+  const p = new URLSearchParams(location.search);
+  const shift = parseInt(p.get('shift'), 10);
+  return {
+    id: p.get('ex'),
+    instrument: INSTRUMENTS[p.get('inst')] ? p.get('inst') : 'c',
+    keyShift: Number.isFinite(shift) ? Math.max(-6, Math.min(6, shift)) : 0,
+    tab: p.get('tab') === '1',
+  };
+}
+function syncUrl() {
+  const url = new URL(location.href);
+  const set = (k, v, def) => (v === def || v == null ? url.searchParams.delete(k) : url.searchParams.set(k, v));
+  set('ex', view.current?.preview ? null : view.current?.id, null);
+  set('inst', view.instrument, 'c');
+  set('shift', view.keyShift, 0);
+  set('tab', view.tab ? '1' : '0', '0');
+  history.replaceState(null, '', url);
+}
+
+// ===== 調性 =====
+const keyFor = shift => { const k = parseKey(view.current.abc); return keyName(mod12(k.tonic + shift), k.minor); };
+const writtenShift = shift => wrapShift(shift + INSTRUMENTS[view.instrument].offset);
+const shortKey = name => prettyKey(name.replace(' major', '').replace(' minor', 'm'));
+
+// ===== 列表與篩選 =====
+const visible = ex => ex.preview
+  || ((!view.style || ex.styles.includes(view.style)) && (!view.level || ex.level === view.level));
+
+function renderFilters() {
+  const styles = [...new Set(view.list.flatMap(ex => ex.styles))].sort((a, b) => a.localeCompare(b));
+  const levels = LEVELS.filter(l => view.list.some(ex => ex.level === l));
+  const chip = (attr, value, label, on) => `<button class="chip ${on ? 'is-on' : ''}" ${attr}="${esc(value)}">${esc(label)}</button>`;
+  $('ex-filters').innerHTML =
+    `<div class="chips">${chip('data-style', '', t('practice.all'), !view.style)}${styles.map(s => chip('data-style', s, s, view.style === s)).join('')}</div>` +
+    (levels.length > 1 ? `<div class="chips">${chip('data-level', 0, t('practice.all'), !view.level)}${levels.map(l => chip('data-level', l, t(`practice.level.${l}`), view.level === l)).join('')}</div>` : '');
+}
+
+function renderList() {
+  const item = ex => `<li><button data-ex="${esc(ex.id)}" class="${ex === view.current ? 'is-on' : ''}">
+    <span class="t">${ex.preview ? `<span class="tag">${t('practice.previewTag')}</span>` : ''}${esc(ex.title)}</span>
+    <span class="m">${[prettyKey(ex.key), ex.level ? t(`practice.level.${ex.level}`) : '', ex.styles.join(', ')].filter(Boolean).map(esc).join(' · ')}</span>
+  </button></li>`;
+  const shown = view.list.filter(visible);
+  const groups = [
+    { label: '', items: shown.filter(ex => ex.preview) },
+    ...TYPES.map(type => ({ label: t(`practice.type.${type}`), items: shown.filter(ex => !ex.preview && ex.type === type) })),
+  ];
+  $('ex-list').innerHTML = groups.map(g => (g.items.length
+    ? `${g.label ? `<p class="label">${esc(g.label)}</p>` : ''}<ol>${g.items.map(item).join('')}</ol>` : '')).join('')
+    || `<p class="muted small">${t('practice.empty')}</p>`;
+  $('picker-current').textContent = view.current?.title || '';
+}
+
+// ===== 譜面 =====
+function renderInfo() {
+  const ex = view.current;
+  const bars = extractChart(ex.abc).bars.length;
+  $('ex-title').textContent = ex.title;
+  $('ex-meta').innerHTML = [
+    t(`practice.type.${ex.type}`), ex.styles.join(', '), ex.level ? t(`practice.level.${ex.level}`) : '',
+    t('scores.originalKey', { key: ex.originalKey }), t('common.bars', { n: bars }), `♩=${ex.bpm}`,
+  ].filter(Boolean).map(s => `<span>${esc(s)}</span>`).join('');
+  $('ex-note').textContent = ex.note;
+  $('ex-note').classList.toggle('hidden', !ex.note);
+  const src = $('ex-source');
+  src.classList.toggle('hidden', !ex.file);
+  if (ex.file) { src.href = ex.file; src.textContent = `↓ ${t('scores.download', { ext: 'ABC' })}`; }
+  $('edit-ex').classList.toggle('hidden', !!ex.preview);
+  $('transpose-display').textContent = view.keyShift > 0 ? `+${view.keyShift}` : `${view.keyShift}`;
+  document.querySelectorAll('.instrument-btn').forEach(b => b.classList.toggle('is-on', b.dataset.instrument === view.instrument));
+  $('show-tab').checked = view.tab;
+  $('show-tab').disabled = view.instrument !== 'c';
+  $('show-tab').closest('label').title = view.instrument === 'c' ? '' : t('practice.tabOnlyC');
+  renderKeySummary(view.keyShift);
+}
+
+function renderKeySummary(shift) {
+  const inst = INSTRUMENTS[view.instrument];
+  const concert = keyFor(shift);
+  $('key-summary').innerHTML = view.instrument === 'c'
+    ? t('scores.currentKey', { key: concert })
+    : t('scores.transposed', {
+      concert, part: inst.label.replace('b', '♭'),
+      written: keyFor(writtenShift(shift)), hint: t(inst.hint),
+    });
+}
+
+/** 畫出 shift 這個移調的譜，回傳播放游標用的時間表 */
+function renderScore(shift = view.keyShift) {
+  if (typeof ABCJS === 'undefined') { $('paper').innerHTML = `<p class="muted">${t('scores.noEngine')}</p>`; return []; }
+  view.shown = shift;
+  const opts = {
+    responsive: 'resize', add_classes: true, format: ABC_FORMAT,
+    visualTranspose: writtenShift(shift),
+    paddingtop: 10, paddingbottom: 10, paddingleft: 4, paddingright: 4,
+    ...abcLayout($('paper')),
+  };
+  if (view.tab && view.instrument === 'c') opts.tablature = [{ instrument: 'guitar', label: '', tuning: TUNING }];
+  const visualObj = ABCJS.renderAbc('paper', withTempo(view.current.abc, view.bpm), opts)[0];
+  view.timings = visualObj ? new ABCJS.TimingCallbacks(visualObj, {}).noteTimings : [];
+  return view.timings;
+}
+
+function render() {
+  if (!view.current) return;
+  renderList();
+  renderInfo();
+  renderScore();
+  syncUrl();
+}
+
+// ===== 播放 =====
+function setBpm(v) {
+  view.bpm = Math.max(40, Math.min(260, parseInt(v, 10) || 100));
+  $('bpm').value = view.bpm;
+  $('bpm-value').textContent = view.bpm;
+}
+
+function setPlayingUi(on) {
+  $('play-text').textContent = t(on ? 'practice.stop' : 'practice.play');
+  $('play-icon').textContent = on ? '■' : '▶';
+  $('play-btn').classList.toggle('is-live', on);
+}
+
+function clearCursor() {
+  document.querySelectorAll('#paper .abcjs-playing').forEach(el => el.classList.remove('abcjs-playing'));
+}
+
+function stop() {
+  player.stop();
+  setPlayingUi(false);
+  $('run-status').innerHTML = '';
+  clearCursor();
+  if (view.current && view.shown !== view.keyShift) { renderScore(); renderKeySummary(view.keyShift); }
+}
+
+async function play() {
+  if (typeof ABCJS === 'undefined' || !ABCJS.synth?.supportsAudio()) { showToast(t('scores.noAudio')); return; }
+  const mode = $('key-mode').value;
+  const plan = keyPlan(view.keyShift, mode, parseInt($('key-repeats').value, 10));
+  const keys = plan.filter((s, i) => i === 0 || plan[i - 1] !== s);
+  setPlayingUi(true);
+  $('run-status').textContent = t('practice.preparing');
+  try {
+    await player.start({
+      abc: view.current.abc,
+      bpm: view.bpm,
+      plan,
+      click: $('click-on').checked,
+      countIn: $('countin-on').checked,
+      onPass: (index, shift) => {
+        const timings = shift === view.shown ? view.timings : renderScore(shift);
+        renderKeySummary(shift);
+        if (mode === 'one') {
+          $('run-status').innerHTML = t('practice.nowLoop', { key: esc(keyFor(shift)) });
+        } else {
+          const n = keys.indexOf(shift);
+          $('run-status').innerHTML = t('practice.nowKey', {
+            key: esc(shortKey(keyFor(shift))), n: n + 1, total: keys.length,
+            next: esc(shortKey(keyFor(keys[(n + 1) % keys.length]))),
+          });
+        }
+        return timings;
+      },
+      onCursor: ev => {
+        clearCursor();
+        ev?.elements?.forEach(set => set.forEach(el => el.classList.add('abcjs-playing')));
+      },
+    });
+    if ($('countin-on').checked && player.playing && $('run-status').textContent === t('practice.preparing')) {
+      $('run-status').textContent = t('practice.countingIn');
+    }
+  } catch (err) {
+    console.warn('練習播放失敗：', err);
+    showToast(t('scores.audioFailed'));
+    stop();
+  }
+}
+
+/** 播放中改了速度、調性設定等：用新設定重新開始 */
+let restartTimer = null;
+function restartIfPlaying() {
+  if (!player.playing) return;
+  clearTimeout(restartTimer);
+  restartTimer = setTimeout(() => { player.stop(); play(); }, 300);
+}
+
+// ===== 切換練習 =====
+let wanted = null;
+async function select(ex, { keepTempo = false } = {}) {
+  wanted = ex;
+  if (!ex.abc) {
+    const btn = $('ex-list').querySelector(`[data-ex="${CSS.escape(ex.id)}"]`);
+    btn?.classList.add('is-loading');
+    try { await loadAbc(ex); } catch (err) {
+      console.error(err);
+      showToast(t('scores.songFailed', { title: ex.title }));
+      return false;
+    } finally { btn?.classList.remove('is-loading'); }
+  }
+  if (wanted !== ex) return false;
+  if (player.playing) stop();
+  view.current = ex;
+  if (!keepTempo) setBpm(ex.bpm);
+  render();
+  return true;
+}
+
+// 給編輯器用：更新目前練習／預覽
+const pageApi = {
+  get list() { return view.list; },
+  get current() { return view.current; },
+  setList(list, keep) {
+    if (player.playing) stop();
+    view.list = sortExercises(list);
+    view.current = keep;
+    renderFilters();
+    render();
+  },
+  refresh({ tempo = false } = {}) {
+    if (player.playing) stop();
+    if (tempo) setBpm(view.current.bpm);
+    render();
+  },
+  select,
+};
+
+// ===== 啟動 =====
+const url = readUrl();
+Object.assign(view, { instrument: url.instrument, keyShift: url.keyShift, tab: url.tab });
+
+$('ex-list').addEventListener('click', e => {
+  const btn = e.target.closest('[data-ex]');
+  if (!btn) return;
+  const ex = view.list.find(x => x.id === btn.dataset.ex);
+  if (ex) { select(ex); setPickerOpen(false); }
+});
+const setPickerOpen = open => {
+  $('song-picker').classList.toggle('open', open);
+  $('picker-toggle').setAttribute('aria-expanded', open);
+};
+$('picker-toggle').addEventListener('click', () => setPickerOpen(!$('song-picker').classList.contains('open')));
+$('ex-filters').addEventListener('click', e => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  if ('style' in b.dataset) view.style = b.dataset.style;
+  if ('level' in b.dataset) view.level = parseInt(b.dataset.level, 10);
+  renderFilters();
+  renderList();
+});
+document.querySelectorAll('.instrument-btn').forEach(btn => btn.addEventListener('click', () => {
+  if (player.playing) stop();
+  view.instrument = btn.dataset.instrument;
+  render();
+}));
+const shiftBy = d => () => {
+  if (player.playing) stop();
+  view.keyShift = d === 0 ? 0 : Math.max(-6, Math.min(6, view.keyShift + d));
+  render();
+};
+$('transpose-down').addEventListener('click', shiftBy(-1));
+$('transpose-up').addEventListener('click', shiftBy(1));
+$('transpose-reset').addEventListener('click', shiftBy(0));
+$('show-tab').addEventListener('change', e => {
+  if (player.playing) stop();
+  view.tab = e.target.checked;
+  render();
+});
+$('bpm').addEventListener('input', e => { setBpm(e.target.value); restartIfPlaying(); });
+$('bpm-down').addEventListener('click', () => { setBpm(view.bpm - 5); restartIfPlaying(); });
+$('bpm-up').addEventListener('click', () => { setBpm(view.bpm + 5); restartIfPlaying(); });
+['key-mode', 'key-repeats', 'click-on'].forEach(id => $(id).addEventListener('change', restartIfPlaying));
+$('play-btn').addEventListener('click', () => (player.playing ? stop() : play()));
+document.addEventListener('keydown', e => {
+  // 空白鍵：開始／停止（不在輸入框裡時）
+  if (e.code === 'Space' && !e.target.closest('input, textarea, select, button')) {
+    e.preventDefault();
+    player.playing ? stop() : play();
+  }
+});
+
+// 旋轉手機或調整視窗跨過窄螢幕門檻時，重新排版譜面
+let narrow = $('paper').clientWidth < 640;
+window.addEventListener('resize', () => {
+  const now = $('paper').clientWidth < 640;
+  if (now !== narrow && !player.playing && view.current) { narrow = now; renderScore(); }
+});
+
+try {
+  view.list = await loadExercises();
+  if (!view.list.length) throw new Error(t('practice.empty'));
+  renderFilters();
+  const first = view.list.find(ex => ex.id === url.id) || view.list[0];
+  if (!(await select(first)) && first !== view.list[0]) await select(view.list[0]);
+  scrollToHash();
+} catch (err) {
+  console.error(err);
+  $('paper').innerHTML = `<p>${esc(t('practice.loadFailed', { msg: err.message }))}<br><span class="muted small">${t('scores.localHint')}</span></p>`;
+}
+initPracticeEditor(pageApi);

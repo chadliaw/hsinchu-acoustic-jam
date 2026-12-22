@@ -210,6 +210,21 @@ label.inline { display: inline-flex; align-items: center; gap: 8px; font-size: 1
 .meta-form legend { font-family: var(--hand); font-weight: 700; font-size: 20px; padding: 0 6px; }
 .meta-form > p { margin: 0 0 8px; }
 .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+/* 練習頁 */
+.ex-filters { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: none; border: 1px solid var(--soft); padding: 2px 10px; font-size: 13px; color: var(--ink); }
+.chip:hover { border-color: var(--ink); }
+.chip.is-on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.ex-new { margin: 12px 0 0; padding: 0 8px; }
+.ex-note { max-width: 42em; margin: 12px 0 0; }
+.practice-controls { margin-top: 6px; }
+.practice-controls .bpm .btn { padding: 0 9px; min-width: 0; line-height: 1.6; }
+.run-status { min-height: 1.5em; margin: 8px 0 0; }
+.practice-controls label.inline { max-width: 100%; min-width: 0; }
+.practice-controls select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+.run-status b { font-family: var(--hand); font-size: 17px; color: var(--mark); }
+#ex-editor textarea#ex-abc { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
 .meta-grid label { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--faint); }
 .meta-grid .wide { grid-column: 1 / -1; }
 .meta-grid input, .meta-grid select, .meta-grid textarea { font: 15px/1.5 var(--serif); color: var(--ink); background: transparent; border: 1px solid var(--soft); padding: 4px 8px; width: 100%; }
@@ -225,6 +240,7 @@ label.inline { display: inline-flex; align-items: center; gap: 8px; font-size: 1
 .editor-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; border-bottom: 1px solid var(--ink); padding-bottom: 4px; margin-bottom: 8px; }
 .editor-head b { font-family: var(--hand); font-size: 24px; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
+label.inline:has(input:disabled) { opacity: .45; cursor: not-allowed; }
 .btn.solid:disabled:hover { background: var(--ink); border-color: var(--ink); }
 #save-status { margin: 8px 0 0; min-height: 1.5em; }
 .token-box { margin-top: 18px; border: 1px solid var(--soft); padding: 8px 12px; }
@@ -340,6 +356,7 @@ details summary { cursor: pointer; color: var(--faint); font-size: 14px; }
   .song-picker.open .caret { transform: rotate(180deg); }
   .song-list { display: none; padding-bottom: 10px; }
   .song-picker.open .song-list { display: block; }
+  .song-picker:not(.open) .ex-new { display: none; }
 }
 @media (max-width: 720px) {
   .wrap { padding: 0 16px; }

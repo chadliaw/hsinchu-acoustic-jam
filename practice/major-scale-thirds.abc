@@ -1,0 +1,12 @@
+X:1
+T:Major Scale in Thirds
+%type: scale
+%style: Jazz, Folk, Pop
+%level: 1
+%note: 大調音階以三度跳進：上行 C-E、D-F、E-G…，下行 E-C、D-B…。比直接上下爬音階更像旋律，也是即興時很常用的素材。
+%note-en: The major scale in thirds: up C–E, D–F, E–G…, then back down. It sounds more melodic than running the scale straight and is a staple of improvising.
+M:4/4
+L:1/8
+Q:1/4=90
+K:C
+"C"CEDF EGFA | GBAc Bdce | ecdB cABG | AFGE FDEC |]

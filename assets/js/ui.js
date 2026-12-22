@@ -8,6 +8,7 @@ const $ = id => document.getElementById(id);
 export const NAV = [
   { key: 'home', href: 'index.html', label: 'nav.home' },
   { key: 'scores', href: 'scores.html', label: 'nav.scores' },
+  { key: 'practice', href: 'practice.html', label: 'nav.practice' },
   { key: 'tools', href: 'tools.html', label: 'nav.tools' },
   { key: 'blog', href: 'blog.html', label: 'nav.blog' },
 ];

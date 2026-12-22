@@ -1,0 +1,12 @@
+X:1
+T:ii-V-I with Enclosure
+%type: lick
+%style: Jazz
+%level: 2
+%note: Dm7 彈琶音往上，G7 用「包圍音」（上方 C、下方 A#）繞到 B，最後解決到 Cmaj7 的 E。練熟後在 Autumn Leaves 這類曲子裡試試看。
+%note-en: Arpeggiate Dm7 upward, then on G7 enclose B from above (C) and below (A#), and resolve to E on Cmaj7. Once it’s comfortable, try it in tunes like Autumn Leaves.
+M:4/4
+L:1/8
+Q:1/4=100
+K:C
+"Dm7"DFAc edcA | "G7"c^AB=d fagf | "Cmaj7"e2dc B2G2 | c8 |]

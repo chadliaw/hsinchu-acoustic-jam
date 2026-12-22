@@ -43,6 +43,58 @@ const STRINGS = {
   'site.tagline': ['新竹的不插電 Jam。看同一份譜，輪流伴奏和 Solo。', 'An acoustic jam in Hsinchu. One chart, everyone takes turns comping and soloing.'],
   'nav.home': ['本期聚會', 'Next jam'],
   'nav.scores': ['樂譜', 'Charts'],
+  'nav.practice': ['練習', 'Practice'],
+  // ===== 練習頁 =====
+  'practice.title': ['練習', 'Practice'],
+  'practice.intro': ['Lick、音階模進、琶音……每個練習都能循環播放、自動跑 12 個調、調整速度，也能顯示吉他六線譜。', 'Licks, scale patterns, arpeggios… Loop any exercise, run it through all 12 keys, change the tempo, and show guitar tab.'],
+  'practice.list': ['練習', 'Exercise'],
+  'practice.all': ['全部', 'All'],
+  'practice.empty': ['沒有符合條件的練習。', 'No exercises match.'],
+  'practice.loadFailed': ['練習清單載入失敗：{msg}', 'Couldn’t load the exercises: {msg}'],
+  'practice.type.lick': ['樂句 Lick', 'Licks'],
+  'practice.type.scale': ['音階模進', 'Scale patterns'],
+  'practice.type.arpeggio': ['琶音', 'Arpeggios'],
+  'practice.type.rhythm': ['節奏', 'Rhythm'],
+  'practice.type.technique': ['技巧', 'Technique'],
+  'practice.type.other': ['其他', 'Other'],
+  'practice.level.0': ['未分級', 'Any level'],
+  'practice.level.1': ['入門', 'Beginner'],
+  'practice.level.2': ['中級', 'Intermediate'],
+  'practice.level.3': ['進階', 'Advanced'],
+  'practice.tab': ['吉他六線譜', 'Guitar tab'],
+  'practice.tabOnlyC': ['六線譜只在 C 譜（吉他）顯示', 'Tab is only shown on the C part (guitar)'],
+  'practice.keys': ['調性', 'Keys'],
+  'practice.keysOne': ['只練目前的調', 'Current key only'],
+  'practice.keysFourths': ['12 個調（五度圈：C F B♭ E♭…）', 'All 12 keys (cycle of 4ths: C F B♭ E♭…)'],
+  'practice.keysChromatic': ['12 個調（每次升半音）', 'All 12 keys (up by half steps)'],
+  'practice.repeats': ['每個調', 'Each key'],
+  'practice.repeatsUnit': ['次', 'times'],
+  'practice.click': ['節拍器', 'Click'],
+  'practice.play': ['開始練習', 'Start'],
+  'practice.stop': ['停止', 'Stop'],
+  'practice.preparing': ['準備音色中…', 'Loading sounds…'],
+  'practice.countingIn': ['預備拍……', 'Count-in…'],
+  'practice.nowKey': ['現在：<b>{key}</b>（第 {n} / {total} 個調）　下一個：{next}', 'Now: <b>{key}</b> (key {n} of {total})   Next: {next}'],
+  'practice.nowLoop': ['循環播放中：<b>{key}</b>', 'Looping in <b>{key}</b>'],
+  'practice.editThis': ['✎ 編輯這個練習', '✎ Edit this exercise'],
+  'practice.new': ['＋ 新增練習', '+ Add an exercise'],
+  'practice.newTitle': ['新增練習', 'New exercise'],
+  'practice.editing': ['正在編輯', 'Editing'],
+  'practice.editorHelp': ['用 ABC 寫譜，改了上面的譜就會跟著變。速度寫在 <code>Q:</code>、調性寫在 <code>K:</code>；和弦寫在音符前的引號裡，例如 <code>"Am6"</code>，播放時會一起伴奏。', 'Write the music in ABC; the exercise above updates as you type. Tempo goes in <code>Q:</code> and key in <code>K:</code>. Put chords in quotes before a note, e.g. <code>"Am6"</code>; they’re played along.'],
+  'practice.info': ['練習資訊', 'Exercise info'],
+  'practice.type': ['分類', 'Type'],
+  'practice.level': ['難度', 'Level'],
+  'practice.style': ['風格（可以填好幾個，用逗號分開）', 'Styles (comma-separated)'],
+  'practice.stylePh': ['例如：Gypsy Jazz, Blues', 'e.g. Gypsy Jazz, Blues'],
+  'practice.note': ['說明（中文）', 'Description (Chinese)'],
+  'practice.noteEn': ['說明（英文）', 'Description (English)'],
+  'practice.template': ['X:1\nT:New Lick\nM:4/4\nL:1/8\nQ:1/4=100\nK:C\n"C"CDEF GABc | c8 |]\n', 'X:1\nT:New Lick\nM:4/4\nL:1/8\nQ:1/4=100\nK:C\n"C"CDEF GABc | c8 |]\n'],
+  'practice.previewTag': ['預覽', 'Preview'],
+  'practice.abcOk': ['✓ {bars} 小節，原調 {key}', '✓ {bars} bars, original key {key}'],
+  'practice.abcBad': ['✗ 這段 ABC 看起來有問題：{msg}', '✗ This ABC looks wrong: {msg}'],
+  'practice.nameOk': ['分享連結會是 practice.html?ex={name}', 'Its link will be practice.html?ex={name}'],
+  'practice.nameExists': ['已經有一個叫 {name} 的練習了，請換個檔名。', 'There is already an exercise called {name}. Pick another name.'],
+  'practice.fixedName': ['編輯現有練習時不能改檔名。', 'The file name can\'t change while editing an existing exercise.'],
   'nav.tools': ['小工具', 'Tools'],
   'nav.blog': ['網誌', 'Journal'],
   'nav.signup': ['報名', 'Sign up'],
@@ -229,7 +281,7 @@ const STRINGS = {
   'editor.errPermission': ['這把金鑰沒有這個 repo 的寫入權限。建立金鑰時要選這個 repo，並把 Contents 設成 Read and write。', 'This key can\'t write to this repository. When creating it, pick this repository and set Contents to Read and write.'],
   'editor.errConflict': ['存檔時和 GitHub 上的版本衝突。請重新整理頁面再改一次。', 'Your save conflicted with the version on GitHub. Refresh the page and try again.'],
   'editor.errChanged': ['GitHub 上的這首在你打開之後被改過了（可能是別人剛存，或剛部署還沒更新）。為了不蓋掉別人的修改，這次沒有存。請先按「複製 ABC」保留你的版本，等一分鐘重新整理後再改。', 'This chart changed on GitHub after you opened it (someone saved, or a deploy is still running). To avoid overwriting it, nothing was saved. Click “Copy ABC” to keep your version, wait a minute, refresh and try again.'],
-  'editor.errExists': ['GitHub 上已經有 scores/{name}.abc 了（可能還沒部署到網站）。請換個檔名。', 'scores/{name}.abc already exists on GitHub (it may not be on the site yet). Pick another name.'],
+  'editor.errExists': ['GitHub 上已經有 {name} 了（可能還沒部署到網站）。請換個檔名。', '{name} already exists on GitHub (it may not be on the site yet). Pick another name.'],
   'editor.errMissing': ['GitHub 上找不到 {path}。', '{path} isn\'t on GitHub.'],
   'editor.errOther': ['GitHub 回應錯誤（{status}）：{detail}', 'GitHub returned an error ({status}): {detail}'],
   'editor.errNetwork': ['連不上 GitHub，請檢查網路後再試一次。', 'Couldn\'t reach GitHub. Check your connection and try again.'],
@@ -370,12 +422,13 @@ export function t(key, vars = {}) {
   return s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 }
 
-/** 把頁面上所有 data-i18n / data-i18n-html / data-i18n-title / data-i18n-aria 填上文字 */
+/** 把頁面上所有 data-i18n / data-i18n-html / data-i18n-title / data-i18n-aria / data-i18n-placeholder 填上文字 */
 export function applyI18n(root = document) {
   root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   root.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   root.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
   root.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  root.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
 }
 
 /** 依語言格式化日期：2027-01-10 → 2027年1月10日 星期日 / Sunday, January 10, 2027 */

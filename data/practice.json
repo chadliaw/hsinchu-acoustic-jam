@@ -1,0 +1,65 @@
+{
+    "$comment":  "此檔由 scripts/build-practice.ps1 自動產生，請勿手動編輯。新增練習只要在 practice/ 放 .abc 檔（或在練習頁按「新增練習」）。",
+    "practice":  [
+                     {
+                         "id":  "am6-arpeggio",
+                         "file":  "practice/am6-arpeggio.abc",
+                         "title":  "Am6 Arpeggio",
+                         "type":  "arpeggio",
+                         "style":  "Gypsy Jazz",
+                         "level":  1,
+                         "bpm":  90,
+                         "key":  "Am"
+                     },
+                     {
+                         "id":  "blues-lick-g",
+                         "file":  "practice/blues-lick-g.abc",
+                         "title":  "Blues Lick in G",
+                         "type":  "lick",
+                         "style":  "Blues",
+                         "level":  1,
+                         "bpm":  100,
+                         "key":  "G"
+                     },
+                     {
+                         "id":  "chromatic-warmup",
+                         "file":  "practice/chromatic-warmup.abc",
+                         "title":  "Chromatic Warm-up",
+                         "type":  "technique",
+                         "style":  null,
+                         "level":  1,
+                         "bpm":  80,
+                         "key":  "C"
+                     },
+                     {
+                         "id":  "gypsy-minor-lick",
+                         "file":  "practice/gypsy-minor-lick.abc",
+                         "title":  "Gypsy Minor Lick",
+                         "type":  "lick",
+                         "style":  "Gypsy Jazz",
+                         "level":  2,
+                         "bpm":  110,
+                         "key":  "Am"
+                     },
+                     {
+                         "id":  "ii-v-i-enclosure",
+                         "file":  "practice/ii-v-i-enclosure.abc",
+                         "title":  "ii-V-I with Enclosure",
+                         "type":  "lick",
+                         "style":  "Jazz",
+                         "level":  2,
+                         "bpm":  100,
+                         "key":  "C"
+                     },
+                     {
+                         "id":  "major-scale-thirds",
+                         "file":  "practice/major-scale-thirds.abc",
+                         "title":  "Major Scale in Thirds",
+                         "type":  "scale",
+                         "style":  "Jazz, Folk, Pop",
+                         "level":  1,
+                         "bpm":  90,
+                         "key":  "C"
+                     }
+                 ]
+}

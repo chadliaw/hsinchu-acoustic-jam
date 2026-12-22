@@ -1,0 +1,12 @@
+X:1
+T:Gypsy Minor Lick
+%type: lick
+%style: Gypsy Jazz
+%level: 2
+%note: 用在小調 ii-V-i 結尾的樂句：Am6 → E7 → Am。E7 那小節是 E7(b9) 的琶音（G# B D F），帶出濃濃的吉普賽味道。
+%note-en: A phrase for ending a minor progression: Am6 → E7 → Am. The E7 bar is an E7(b9) arpeggio (G# B D F) that gives it the gypsy flavour.
+M:4/4
+L:1/8
+Q:1/4=110
+K:Am
+"Am6"e^fec A^FE2 | "E7"^GBdf edB^G | "Am6"A2ce a4 | z8 |]

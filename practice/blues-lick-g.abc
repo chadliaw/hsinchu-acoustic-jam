@@ -1,0 +1,12 @@
+X:1
+T:Blues Lick in G
+%type: lick
+%style: Blues
+%level: 1
+%note: 從降三音（Bb）推到大三音（B），是藍調最典型的聲音。第一拍是休止，讓樂句從反拍進來。
+%note-en: Pushing the flat third (Bb) up to the major third (B) is the classic blues sound. Beat one is a rest, so the phrase starts off the beat.
+M:4/4
+L:1/8
+Q:1/4=100
+K:G
+"G7"z d=f^f g2 =fd | _BG=FG- G4 | "G7"z d=f^f g2 =fd | _BGB,D G4 |]
