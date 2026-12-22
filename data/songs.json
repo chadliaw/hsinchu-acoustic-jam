@@ -58,6 +58,14 @@
         "compingTip": "The bass line is the heart of this song. With no bass player, have one guitar play just the bass line while another plays light syncopated chords.",
         "soloTip": "A good closer. Trade fours near the end so the jam finishes with some back-and-forth."
       }
+    },
+    {
+      "id": "autumn-leaves",
+      "genre": "Jazz Standard"
+    },
+    {
+      "id": "misty",
+      "genre": "Jazz Standard"
     }
   ]
 }

@@ -33,6 +33,22 @@ export function makeSong(abc, entry = {}, rawMeta = {}) {
   };
 }
 
+// 依字母排序（大小寫不分、數字照大小：2 在 12 前面）
+const collator = new Intl.Collator(['en', 'zh-Hant'], { sensitivity: 'base', numeric: true });
+export const compareText = (a, b) => collator.compare(a || '', b || '');
+
+/**
+ * 曲目列表的順序：本期曲目 → 依曲風分組（曲風 A–Z，沒填曲風的排最後）；每組裡依曲名 A–Z。
+ * state.songs 就照這個順序，列表上的分組（score.js renderTabs）也是。
+ */
+export function sortSongs(songs) {
+  const groupRank = s => (s.inSetlist ? 0 : s.genre ? 1 : 2);
+  return [...songs].sort((a, b) =>
+    groupRank(a) - groupRank(b)
+    || (groupRank(a) === 1 ? compareText(a.genre, b.genre) : 0)
+    || compareText(a.title, b.title));
+}
+
 /**
  * 只讀曲目清單，不下載譜檔：曲名、曲風、速度都在 scores.json / songs.json 裡，
  * 足夠先畫出曲目分頁。譜檔等真的要看那一首時才用 ensureAbc() 載入。
@@ -62,10 +78,7 @@ export async function loadData() {
     };
   });
 
-  // 本期曲目排前面，其餘依標題排序
-  const order = id => { const i = event.setlist.indexOf(id); return i === -1 ? Infinity : i; };
-  songs.sort((a, b) => order(a.id) - order(b.id) || a.title.localeCompare(b.title));
-  return { songs, event };
+  return { songs: sortSongs(songs), event };
 }
 
 // 同一首只下載、轉換一次；同時點兩下也只會跑一次

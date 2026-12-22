@@ -74,16 +74,19 @@ export const rehearsal = label => `<span class="rehearsal">${esc(label)}</span>`
 
 const prettyKey = k => (k || '').replace(/^([A-G])b/, '$1♭').replace(/^([A-G])#/, '$1♯');
 
-/** 曲目列表：預覽 → 本期曲目 → 其他曲目（各組內維持 loadData 排好的順序） */
+/** 曲目列表：預覽 → 本期曲目 → 各曲風 → 未分類（順序由 data.js 的 sortSongs 排好） */
 function renderTabs() {
   const item = (song, idx) => `<li><button data-song="${idx}" class="${idx === state.songIndex ? 'is-on' : ''}">
     <span class="t">${song.preview ? `<span class="tag">${t('scores.previewTag')}</span>` : ''}${esc(song.title)}</span>
     <span class="m">${[prettyKey(song.key), song.bpm ? `♩=${song.bpm}` : '', song.genre].filter(Boolean).map(esc).join(' · ')}</span>
   </button></li>`;
+  const rest = s => !s.preview && !s.inSetlist;
+  const genres = [...new Set(state.songs.filter(s => rest(s) && s.genre).map(s => s.genre))];
   const groups = [
     { label: '', test: s => s.preview },
     { label: t('scores.setlist'), test: s => !s.preview && s.inSetlist },
-    { label: t('scores.others'), test: s => !s.preview && !s.inSetlist },
+    ...genres.map(g => ({ label: esc(g), test: s => rest(s) && s.genre === g })),
+    { label: t('scores.noGenre'), test: s => rest(s) && !s.genre },
   ];
   $('song-tabs').innerHTML = groups.map(g => {
     const items = state.songs.map((s, i) => (g.test(s) ? item(s, i) : '')).join('');

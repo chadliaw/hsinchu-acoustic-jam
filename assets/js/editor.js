@@ -1,7 +1,7 @@
 // 樂譜編輯器：新增（MXL → ABC）與編輯現有曲目，並可直接從網站存回 GitHub。
 // 網站是純靜態的，存檔用 GitHub 的 Contents API；每位編輯者在自己的瀏覽器裡放一把
 // 只能改這個 repo 內容的金鑰（fine-grained personal access token），金鑰不會出現在網站程式裡。
-import { makeSong } from './data.js';
+import { makeSong, sortSongs } from './data.js';
 import { state } from './state.js';
 import { fetchJson, showToast } from './ui.js';
 import { ABC_FORMAT, boxParts } from './score.js';
@@ -282,7 +282,7 @@ async function onSave() {
       const file = `scores/${name}.abc`;
       const entry = { id: name, file, title: abcField(abc, 'T') || name };
       const song = { ...makeSong(abc, entry, {}), id: name, file, entry, rawMeta: {}, inSetlist: false };
-      replaceSongs([...state.songs.filter(s => !s.preview), song], song);
+      replaceSongs(sortSongs([...state.songs.filter(s => !s.preview), song]), song);
       editing = { song, original: abc };
       renderHead();
       checkName();

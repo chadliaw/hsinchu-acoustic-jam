@@ -105,7 +105,7 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
    - 檔名會依曲名自動填好（英文小寫和連字號，例如 `autumn-leaves`）。檔名就是曲目代號，用於 `event.json` 的 setlist 與網址。
 4. 按「**儲存到網站**」。（還沒設定金鑰的裝置，可以按「在 GitHub 建立這個檔案」：GitHub 會打開新增檔案的頁面，檔名和內容都已經填好，按 **Commit changes** 就完成。）
 5. 大約一分鐘後就會出現在網站上。曲名、調性、拍號、速度都從 ABC 讀取。
-6. （選填）在 `data/songs.json` 加一筆同 id 的資料，補上曲風、建議速度、伴奏型態（`feel`：`pompe` / `strum` / `pad`）、YouTube 參考、練習提示。英文的提示寫在那一筆的 `"en": { "compingTip": "…", "soloTip": "…" }`。
+6. （選填）在 `data/songs.json` 加一筆同 id 的資料，補上曲風（`genre`，樂譜頁的曲目列表會依曲風分組；沒填的放在「未分類」）、建議速度、伴奏型態（`feel`：`pompe` / `strum` / `pad`）、YouTube 參考、練習提示。英文的提示寫在那一筆的 `"en": { "compingTip": "…", "soloTip": "…" }`。
 
 也可以照舊到 GitHub 打開 `scores/<id>.abc`，按鉛筆圖示直接改。
 

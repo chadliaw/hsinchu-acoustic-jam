@@ -152,7 +152,7 @@ const STRINGS = {
   'scores.previewTag': ['預覽', 'Preview'],
   'scores.songs': ['曲目', 'Song'],
   'scores.setlist': ['本期曲目', 'This jam'],
-  'scores.others': ['其他曲目', 'More songs'],
+  'scores.noGenre': ['未分類', 'Other'],
 
   'inst.c': ['吉他、鋼琴、小提琴、長笛、人聲', 'guitar, piano, violin, flute, voice'],
   'inst.bb': ['小號、高音／次中音薩克斯風、單簧管', 'trumpet, soprano/tenor sax, clarinet'],
