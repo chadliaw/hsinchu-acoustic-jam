@@ -206,6 +206,17 @@ label.inline { display: inline-flex; align-items: center; gap: 8px; font-size: 1
 .converter textarea { margin-top: 4px; min-height: 220px; resize: vertical; }
 #upload-paper svg { width: 100% !important; height: auto !important; max-width: 100%; }
 .conv-save { margin-top: 18px; }
+.meta-form { margin: 18px 0 0; border: 1px solid var(--ink); padding: 6px 14px 10px; }
+.meta-form legend { font-family: var(--hand); font-weight: 700; font-size: 20px; padding: 0 6px; }
+.meta-form > p { margin: 0 0 8px; }
+.meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+.meta-grid label { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--faint); }
+.meta-grid .wide { grid-column: 1 / -1; }
+.meta-grid input, .meta-grid select, .meta-grid textarea { font: 15px/1.5 var(--serif); color: var(--ink); background: transparent; border: 1px solid var(--soft); padding: 4px 8px; width: 100%; }
+.meta-grid textarea { min-height: 0; resize: vertical; }
+.meta-grid input:focus, .meta-grid select:focus, .meta-grid textarea:focus { border-color: var(--ink); outline: none; }
+#meta-note { margin: 6px 0 0; min-height: 1.2em; }
+@media (max-width: 720px) { .meta-grid { grid-template-columns: 1fr; } }
 .filename { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 15px; }
 .filename .path { font-family: var(--mono); font-size: 14px; }
 .filename input { font: inherit; width: 16em; max-width: 60vw; background: transparent; border: 0; border-bottom: 1px solid var(--ink); padding: 2px 4px; }

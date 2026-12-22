@@ -261,6 +261,33 @@ const STRINGS = {
     '金鑰只存在這台裝置的這個瀏覽器裡，不會放進網站，別人看不到。換電腦或手機要再貼一次。不要把金鑰傳給別人或貼到群組；不小心外流的話，到 GitHub 的同一個頁面把它刪掉就好。',
     'The key stays in this browser on this device. It is never put on the site and nobody else can see it. Paste it again on another computer or phone. Don\'t share it or post it in the group chat; if it leaks, delete it on the same GitHub page.',
   ],
+
+  // ===== 曲目資訊（data/songs.json） =====
+  'meta.title': ['曲目資訊', 'Song info'],
+  'meta.help': [
+    '曲風決定曲目列表的分組；伴奏型態是和弦循環預設的節奏。全部選填，和譜一起按「儲存到網站」。曲名、調性、速度請在上面的 ABC 改（T:、K:、Q:）。',
+    'The genre sets which group the song is in on the list; the comping style is the chord looper\'s default rhythm. Everything is optional and saves with the chart. Change the title, key and tempo in the ABC above (T:, K:, Q:).',
+  ],
+  'meta.genre': ['曲風（分類）', 'Genre (group)'],
+  'meta.feel': ['和弦循環的伴奏型態', 'Chord looper style'],
+  'meta.feelDefault': ['預設（民謠刷扣）', 'Default (folk / pop strum)'],
+  'meta.subtitle': ['副標（中文；沒填就顯示作曲者）', 'Subtitle in Chinese (shows the composer if empty)'],
+  'meta.subtitleEn': ['副標（英文版）', 'Subtitle in English'],
+  'meta.reference': ['參考連結（YouTube 等）', 'Reference link (YouTube etc.)'],
+  'meta.comping': ['伴奏提示（中文）', 'Comping tip (Chinese)'],
+  'meta.compingEn': ['伴奏提示（英文版）', 'Comping tip (English)'],
+  'meta.solo': ['Solo 與 Form 提示（中文）', 'Soloing and form tip (Chinese)'],
+  'meta.soloEn': ['Solo 與 Form 提示（英文版）', 'Soloing and form tip (English)'],
+  'meta.badUrl': ['參考連結要是 https:// 開頭的網址', 'The reference link must be a web address starting with https://'],
+  'meta.errChanged': [
+    '這首的曲目資訊在你打開之後，GitHub 上被改過了。為了不蓋掉別人的修改，這次沒有存。請記下你的修改，等一分鐘重新整理後再改。',
+    'This song\'s info changed on GitHub after you opened it. To avoid overwriting it, nothing was saved. Note your changes, wait a minute, refresh and try again.',
+  ],
+  'meta.errBroken': [
+    'GitHub 上的 data/songs.json 格式有誤，網站沒辦法安全地修改它。請到 GitHub 修正後再試。',
+    'data/songs.json on GitHub isn\'t valid JSON, so the site can\'t safely change it. Fix it on GitHub and try again.',
+  ],
+  'meta.partial': ['譜已經存好了，但曲目資訊沒有存：{msg}', 'The chart was saved, but the song info wasn\'t: {msg}'],
   'upload.downloadAbc': ['下載 .abc', 'Download .abc'],
   'upload.converting': ['正在轉換 {name}…', 'Converting {name}…'],
   'upload.done': ['轉換完成：《{title}》，{key}，{bars} 小節。', 'Converted “{title}”: {key}, {bars} bars.'],

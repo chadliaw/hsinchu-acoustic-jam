@@ -69,36 +69,123 @@ async function ghError(res) {
   return t('editor.errOther', { status: res.status, detail });
 }
 
-/** 存檔：先讀 GitHub 上的最新版本，確認沒有被別人改過，再寫入 */
-async function saveToGitHub({ name, abc, isNew, original }) {
-  const token = getToken();
-  const path = `scores/${name}.abc`;
-  const url = api(`/contents/${path}`);
-  const cur = await fetch(`${url}?ref=${encodeURIComponent(site.branch)}`, { headers: ghHeaders(token), cache: 'no-store' });
-  let sha;
-  if (cur.ok) {
-    const file = await cur.json();
-    sha = file.sha;
-    if (isNew) throw new Error(t('editor.errExists', { name }));
-    // 打開編輯器之後，GitHub 上的檔案被改過（別人存過、或剛從 GitHub 改過還沒部署）：不要蓋掉
-    if (original != null && file.content && !sameText(fromBase64(file.content), original)) throw new Error(t('editor.errChanged'));
-  } else if (cur.status !== 404) {
-    throw new Error(await ghError(cur));
-  } else if (!isNew) {
-    throw new Error(t('editor.errMissing', { path }));
-  }
-  const res = await fetch(url, {
+/** 讀 GitHub 上最新的檔案：{ sha, text }；檔案不存在時回傳 null */
+async function getFile(path) {
+  const res = await fetch(`${api(`/contents/${path}`)}?ref=${encodeURIComponent(site.branch)}`, { headers: ghHeaders(getToken()), cache: 'no-store' });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(await ghError(res));
+  const file = await res.json();
+  return { sha: file.sha, text: file.content ? fromBase64(file.content) : '' };
+}
+
+/** 寫入（新增或覆蓋）一個檔案，回傳 GitHub 的結果（含這次 commit 的連結） */
+async function putFile(path, text, sha, message) {
+  const res = await fetch(api(`/contents/${path}`), {
     method: 'PUT',
-    headers: { ...ghHeaders(token), 'Content-Type': 'application/json' },
+    headers: { ...ghHeaders(getToken()), 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      message: `${isNew ? 'Add' : 'Update'} ${path} from the website`,
-      content: toBase64(abc.endsWith('\n') ? abc : `${abc}\n`),
+      message,
+      content: toBase64(text.endsWith('\n') ? text : `${text}\n`),
       branch: site.branch,
       ...(sha ? { sha } : {}),
     }),
   });
   if (!res.ok) throw new Error(await ghError(res));
   return res.json();
+}
+
+/** 存譜：先讀 GitHub 上的最新版本，確認沒有被別人改過，再寫入 */
+async function saveToGitHub({ name, abc, isNew, original }) {
+  const path = `scores/${name}.abc`;
+  const cur = await getFile(path);
+  if (cur) {
+    if (isNew) throw new Error(t('editor.errExists', { name }));
+    // 打開編輯器之後，GitHub 上的檔案被改過（別人存過、或剛從 GitHub 改過還沒部署）：不要蓋掉
+    if (original != null && !sameText(cur.text, original)) throw new Error(t('editor.errChanged'));
+  } else if (!isNew) {
+    throw new Error(t('editor.errMissing', { path }));
+  }
+  return putFile(path, abc, cur?.sha, `${isNew ? 'Add' : 'Update'} ${path} from the website`);
+}
+
+/**
+ * 存曲目資訊：只改 data/songs.json 裡這一首的那一筆，其他曲子的資料照原樣保留。
+ * 這一筆在 GitHub 上若已經和打開時不同（別人改過），就不存，以免蓋掉。
+ */
+async function saveMetaToGitHub(id, entry, originalEntry) {
+  const path = 'data/songs.json';
+  const cur = await getFile(path);
+  let data = { songs: [] };
+  if (cur) {
+    try { data = JSON.parse(cur.text); } catch { throw new Error(t('meta.errBroken')); }
+  }
+  const list = Array.isArray(data.songs) ? data.songs : (data.songs = []);
+  const idx = list.findIndex(s => s.id === id);
+  if (canonMeta(idx >= 0 ? list[idx] : null) !== canonMeta(originalEntry)) throw new Error(t('meta.errChanged'));
+  const keep = canonMeta(entry) !== '';
+  if (idx >= 0) { if (keep) list[idx] = entry; else list.splice(idx, 1); }
+  else if (keep) list.push(entry);
+  return putFile(path, JSON.stringify(data, null, 2), cur?.sha, `Update song info for ${id} from the website`);
+}
+
+// ===== 曲目資訊表單（data/songs.json 的一筆） =====
+// 表單欄位 → songs.json 的欄位；英文寫在 en 裡
+const META_FIELDS = { genre: 'meta-genre', feel: 'meta-feel', subtitle: 'meta-subtitle', reference: 'meta-reference', compingTip: 'meta-comping', soloTip: 'meta-solo' };
+const META_EN = { subtitle: 'meta-subtitle-en', compingTip: 'meta-comping-en', soloTip: 'meta-solo-en' };
+const FEELS = ['pompe', 'strum', 'pad'];
+
+const sortKeys = v => (v && typeof v === 'object' && !Array.isArray(v)
+  ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sortKeys(v[k])])) : v);
+/** 比較兩筆曲目資訊用：不看 id 和欄位順序；沒有資料時是空字串 */
+function canonMeta(e) {
+  if (!e) return '';
+  const { id, ...rest } = e;
+  return Object.keys(rest).length ? JSON.stringify(sortKeys(rest)) : '';
+}
+const clone = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
+
+function fillMetaForm(raw) {
+  const r = raw || {};
+  $('meta-feel').innerHTML = [`<option value="">${t('meta.feelDefault')}</option>`,
+    ...FEELS.map(f => `<option value="${f}">${t(`looper.${f}`)}</option>`)].join('');
+  Object.entries(META_FIELDS).forEach(([k, id]) => { $(id).value = r[k] ?? ''; });
+  Object.entries(META_EN).forEach(([k, id]) => { $(id).value = r.en?.[k] ?? ''; });
+  const genres = [...new Set(state.songs.map(s => s.genre).filter(Boolean))].sort();
+  $('meta-genre-list').innerHTML = genres.map(g => `<option value="${esc(g)}">`).join('');
+  $('meta-note').textContent = '';
+}
+
+/** 表單 → songs.json 的一筆；表單沒有的欄位（例如手動加的 title）照原樣保留，舊的 bpm 拿掉（速度看譜的 Q:） */
+function readMetaForm(id, base) {
+  const out = { id };
+  Object.entries(base || {}).forEach(([k, v]) => {
+    if (k !== 'id' && k !== 'en' && k !== 'bpm' && !(k in META_FIELDS)) out[k] = v;
+  });
+  Object.entries(META_FIELDS).forEach(([k, el]) => { const v = $(el).value.trim(); if (v) out[k] = v; });
+  const en = { ...(base?.en || {}) };
+  Object.entries(META_EN).forEach(([k, el]) => { const v = $(el).value.trim(); if (v) en[k] = v; else delete en[k]; });
+  if (Object.keys(en).length) out.en = en;
+  // 維持原本的欄位順序，GitHub 上看修改時只會看到真的有變的那幾行
+  const order = ['id', ...Object.keys(base || {}), 'subtitle', 'genre', 'feel', 'reference', 'compingTip', 'soloTip', 'en'];
+  return Object.fromEntries([...new Set(order)].filter(k => k in out).map(k => [k, out[k]]));
+}
+
+/** 參考連結要是 http(s) 網址 */
+function checkMeta() {
+  const ref = $('meta-reference').value.trim();
+  const bad = ref && !/^https?:\/\/\S+$/i.test(ref);
+  $('meta-note').className = `small ${bad ? 'err' : ''}`;
+  $('meta-note').textContent = bad ? t('meta.badUrl') : '';
+  return !bad;
+}
+
+/** 目前表單代表的這一筆（編輯中用曲目代號；新增時用填的檔名） */
+const currentMeta = () => readMetaForm(editing ? editing.song.id : currentName(), editing ? editing.originalRaw : null);
+
+/** 有沒有還沒存的修改（譜或曲目資訊） */
+function isDirty() {
+  if (!editing) return false;
+  return !sameText(currentAbc(), editing.original) || canonMeta(currentMeta()) !== canonMeta(editing.originalRaw);
 }
 
 // ===== 畫面狀態 =====
@@ -169,11 +256,15 @@ function refreshPreview({ switchTo = false } = {}) {
     let song;
     if (editing) {
       song = editing.song;
+      song.rawMeta = currentMeta();
       Object.assign(song, makeSong(abc, song.entry, song.rawMeta));
-      if (state.song === song) state.set({ songIndex: state.songIndex });
-      else if (switchTo) state.set({ songIndex: state.songs.indexOf(song), keyShift: 0 });
+      // 曲風可能改了：重新排序，畫面維持在這首
+      const current = state.song;
+      state.songs = sortSongs(state.songs);
+      const idx = state.songs.indexOf(current === song || switchTo ? song : current);
+      state.set(switchTo ? { songIndex: idx, keyShift: 0 } : { songIndex: idx });
     } else {
-      song = { ...makeSong(abc, { id: 'preview', title: abcField(abc, 'T') || 'Untitled' }), preview: true, file: null };
+      song = { ...makeSong(abc, { id: 'preview', title: abcField(abc, 'T') || 'Untitled' }, currentMeta()), preview: true, file: null };
       const current = state.song;
       const songs = [song, ...state.songs.filter(s => !s.preview)];
       if (switchTo) { state.songs = songs; state.set({ songIndex: 0, keyShift: 0 }); }
@@ -206,13 +297,15 @@ export function openEditor(song) {
     $('upload').scrollIntoView({ behavior: 'smooth', block: 'start' });  // 已經在編輯這首：保留修改
     return;
   }
-  if (editing && !sameText(currentAbc(), editing.original) && !confirm(t('editor.confirmDiscard'))) return;
+  if (isDirty() && !confirm(t('editor.confirmDiscard'))) return;
   restoreUnsaved();
   // 編輯現有曲目時，不需要預覽曲目
   if (state.songs.some(s => s.preview)) replaceSongs(state.songs.filter(s => !s.preview), song);
-  editing = { song, original: song.abc };
+  const raw = song.rawMeta && Object.keys(song.rawMeta).length ? clone(song.rawMeta) : null;
+  editing = { song, original: song.abc, originalRaw: raw };
   $('upload-abc').value = song.abc;
   $('upload-name').value = song.id;
+  fillMetaForm(raw);
   showEditor();
   refreshPreview();
   $('upload').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -221,13 +314,18 @@ export function openEditor(song) {
 
 /** 沒存的修改不要留在網站上：還原成打開時的樣子 */
 function restoreUnsaved() {
-  if (!editing || sameText(editing.song.abc, editing.original)) return;
-  Object.assign(editing.song, makeSong(editing.original, editing.song.entry, editing.song.rawMeta));
-  if (state.song === editing.song) state.set({ songIndex: state.songIndex });
+  if (!editing) return;
+  const song = editing.song;
+  if (sameText(song.abc, editing.original) && canonMeta(song.rawMeta) === canonMeta(editing.originalRaw)) return;
+  song.rawMeta = clone(editing.originalRaw) || {};
+  Object.assign(song, makeSong(editing.original, song.entry, song.rawMeta));
+  const current = state.song;
+  state.songs = sortSongs(state.songs);
+  state.set({ songIndex: state.songs.indexOf(current) });
 }
 
 function closeEditor() {
-  if (editing && !sameText(currentAbc(), editing.original) && !confirm(t('editor.confirmDiscard'))) return;
+  if (isDirty() && !confirm(t('editor.confirmDiscard'))) return;
   restoreUnsaved();
   editing = null;
   $('upload-result').classList.add('hidden');
@@ -236,9 +334,10 @@ function closeEditor() {
 
 async function convertFile(file) {
   const msg = $('upload-message');
-  if (editing && !sameText(currentAbc(), editing.original) && !confirm(t('editor.confirmDiscard'))) return;
+  if (isDirty() && !confirm(t('editor.confirmDiscard'))) return;
   restoreUnsaved();
   editing = null;
+  fillMetaForm(null);
   $('upload-result').classList.remove('hidden');
   msg.className = 'muted';
   msg.textContent = t('upload.converting', { name: file.name });
@@ -265,33 +364,49 @@ async function onSave() {
     return;
   }
   if (!checkName()) return;
+  if (!checkMeta()) { $('meta-reference').focus(); return; }
   const abc = currentAbc();
-  if (editing && sameText(abc, editing.original)) { setStatus(t('editor.noChanges'), 'muted'); return; }
   const name = currentName();
+  const meta = currentMeta();
+  const abcDirty = !editing || !sameText(abc, editing.original);
+  const metaDirty = canonMeta(meta) !== canonMeta(editing ? editing.originalRaw : null);
+  if (!abcDirty && !metaDirty) { setStatus(t('editor.noChanges'), 'muted'); return; }
   const btn = $('save-to-site');
   btn.disabled = true;
   setStatus(t('editor.saving'), 'muted');
+  const commitLink = r => (r?.commit?.html_url
+    ? ` <a href="${esc(r.commit.html_url)}" target="_blank" rel="noopener noreferrer">${t('editor.viewCommit')}</a>` : '');
+  let link = '';
+  let abcSaved = false;
   try {
-    const result = await saveToGitHub({ name, abc, isNew: !editing, original: editing?.original });
-    const link = result?.commit?.html_url
-      ? ` <a href="${esc(result.commit.html_url)}" target="_blank" rel="noopener noreferrer">${t('editor.viewCommit')}</a>` : '';
-    if (editing) {
-      editing.original = abc;
-    } else {
-      // 新曲目：把預覽換成正式的曲目，之後就是「編輯這首」
-      const file = `scores/${name}.abc`;
-      const entry = { id: name, file, title: abcField(abc, 'T') || name };
-      const song = { ...makeSong(abc, entry, {}), id: name, file, entry, rawMeta: {}, inSetlist: false };
-      replaceSongs(sortSongs([...state.songs.filter(s => !s.preview), song]), song);
-      editing = { song, original: abc };
-      renderHead();
-      checkName();
+    // 1. 譜（scores/<id>.abc）
+    if (abcDirty) {
+      link = commitLink(await saveToGitHub({ name, abc, isNew: !editing, original: editing?.original }));
+      abcSaved = true;
+      if (editing) {
+        editing.original = abc;
+      } else {
+        // 新曲目：把預覽換成正式的曲目，之後就是「編輯這首」
+        const file = `scores/${name}.abc`;
+        const entry = { id: name, file, title: abcField(abc, 'T') || name };
+        const song = { ...makeSong(abc, entry, meta), id: name, file, entry, rawMeta: meta, inSetlist: false };
+        replaceSongs(sortSongs([...state.songs.filter(s => !s.preview), song]), song);
+        editing = { song, original: abc, originalRaw: null };
+        renderHead();
+        checkName();
+      }
+    }
+    // 2. 曲目資訊（data/songs.json 裡的這一筆）
+    if (metaDirty) {
+      link = commitLink(await saveMetaToGitHub(name, meta, editing.originalRaw));
+      editing.originalRaw = canonMeta(meta) ? clone(meta) : null;
     }
     setStatus(`✓ ${t('editor.saved')}${link}`, 'ok');
     showToast(t('editor.savedToast'));
   } catch (err) {
     console.error(err);
-    setStatus(`✗ ${esc(err.message || t('editor.errNetwork'))}`, 'err');
+    const msg = esc(err.message || t('editor.errNetwork'));
+    setStatus(abcSaved ? `✗ ${t('meta.partial', { msg })}${link}` : `✗ ${msg}`, 'err');
   } finally {
     btn.disabled = false;
   }
@@ -335,10 +450,20 @@ export function initEditor() {
   });
   $('upload-name').addEventListener('input', checkName);
 
+  // 曲目資訊：改了就更新上方的曲目（曲風分組、提示、伴奏型態），停 0.4 秒再更新
+  let metaTimer = null;
+  $('meta-form').addEventListener('input', () => {
+    checkMeta();
+    clearTimeout(metaTimer);
+    metaTimer = setTimeout(() => refreshPreview(), 400);
+    setStatus('');
+  });
+
   $('save-to-site').addEventListener('click', onSave);
   $('revert-edit').addEventListener('click', () => {
     if (!editing) return;
     $('upload-abc').value = editing.original;
+    fillMetaForm(editing.originalRaw);
     refreshPreview();
     setStatus(t('editor.reverted'), 'muted');
   });
@@ -397,6 +522,6 @@ export function initEditor() {
 
   // 有沒存的修改時離開頁面要提醒
   window.addEventListener('beforeunload', e => {
-    if (editing && !sameText(currentAbc(), editing.original)) { e.preventDefault(); e.returnValue = ''; }
+    if (isDirty()) { e.preventDefault(); e.returnValue = ''; }
   });
 }

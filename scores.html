@@ -109,6 +109,26 @@
         <textarea id="upload-abc" rows="14" spellcheck="false" autocomplete="off"></textarea>
         <p class="muted small" style="margin:4px 0 0" data-i18n-html="upload.abcHelp"></p>
 
+        <!-- 曲目資訊：存在 data/songs.json（曲風、副標、伴奏型態、參考連結、練習提示） -->
+        <fieldset id="meta-form" class="meta-form">
+          <legend data-i18n="meta.title"></legend>
+          <p class="small muted" data-i18n="meta.help"></p>
+          <div class="meta-grid">
+            <label><span data-i18n="meta.genre"></span>
+              <input id="meta-genre" list="meta-genre-list" autocomplete="off"><datalist id="meta-genre-list"></datalist></label>
+            <label><span data-i18n="meta.feel"></span>
+              <select id="meta-feel"></select></label>
+            <label><span data-i18n="meta.subtitle"></span> <input id="meta-subtitle" autocomplete="off"></label>
+            <label><span data-i18n="meta.subtitleEn"></span> <input id="meta-subtitle-en" autocomplete="off"></label>
+            <label class="wide"><span data-i18n="meta.reference"></span> <input id="meta-reference" type="url" inputmode="url" placeholder="https://www.youtube.com/…" autocomplete="off"></label>
+            <label><span data-i18n="meta.comping"></span> <textarea id="meta-comping" rows="3"></textarea></label>
+            <label><span data-i18n="meta.compingEn"></span> <textarea id="meta-comping-en" rows="3"></textarea></label>
+            <label><span data-i18n="meta.solo"></span> <textarea id="meta-solo" rows="3"></textarea></label>
+            <label><span data-i18n="meta.soloEn"></span> <textarea id="meta-solo-en" rows="3"></textarea></label>
+          </div>
+          <p id="meta-note" class="small"></p>
+        </fieldset>
+
         <div class="conv-save">
           <label class="filename"><span data-i18n="upload.fileName"></span> <span class="path">scores/<input id="upload-name" type="text" spellcheck="false" autocomplete="off">.abc</span></label>
           <p id="upload-name-note" class="small muted"></p>

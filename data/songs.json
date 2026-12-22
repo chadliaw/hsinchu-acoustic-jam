@@ -1,11 +1,10 @@
 {
-  "$comment": "曲目補充資訊（選填）。曲譜本身放在 scores/<id>.abc（MXL 請先用樂譜頁的「新增樂譜」轉成 ABC），存進去後就會自動出現在網站上；這裡只用來補上曲風、建議速度、練習提示等譜上沒有的資訊。id 要和檔名一致。英文版寫在每一筆的 en 裡（沒寫就顯示中文）。",
+  "$comment": "曲目補充資訊（選填）。建議直接在樂譜頁按「✎ 編輯這首」，用「曲目資訊」表單修改，存檔時網站會自動更新這個檔案。曲譜本身是 scores/<id>.abc；這裡只放曲風（genre）、副標、伴奏型態（feel）、參考連結、練習提示等譜上沒有的資訊。曲名、調性、速度一律寫在譜裡（T:、K:、Q:）。id 要和檔名一致。英文版寫在每一筆的 en 裡（沒寫就顯示中文）。",
   "songs": [
     {
       "id": "minor-swing",
       "subtitle": "Django Reinhardt 經典",
       "genre": "Gypsy Jazz",
-      "bpm": 140,
       "feel": "pompe",
       "reference": "https://www.youtube.com/results?search_query=Minor+Swing+Django+Reinhardt",
       "compingTip": "練習乾脆俐落的 La Pompe 節奏：強調第 2、4 拍的短促和弦，刷完後左手立刻稍微放鬆來消音。",
@@ -20,7 +19,6 @@
       "id": "blues-g",
       "subtitle": "暖場用的 12 小節藍調",
       "genre": "Blues",
-      "bpm": 110,
       "feel": "strum",
       "reference": "https://www.youtube.com/results?search_query=12+bar+blues+in+G+shuffle+backing+track",
       "compingTip": "用有搖擺感的 Shuffle 八分音符。木吉他可以彈根音加五度／六度的 Boogie 低音反覆推進。",
@@ -35,7 +33,6 @@
       "id": "wagon-wheel",
       "subtitle": "Old Crow Medicine Show",
       "genre": "Folk",
-      "bpm": 128,
       "feel": "strum",
       "reference": "https://www.youtube.com/results?search_query=Wagon+Wheel+Old+Crow+Medicine+Show",
       "compingTip": "從頭到尾都是 I - V - vi - IV / I - V - IV - IV 的循環。木吉他維持「下下上上下上」的輕快刷法，配上 Cajón 會很溫暖。",
@@ -49,7 +46,6 @@
       "id": "stand-by-me",
       "subtitle": "Ben E. King",
       "genre": "Pop",
-      "bpm": 118,
       "feel": "strum",
       "reference": "https://www.youtube.com/results?search_query=Stand+By+Me+Ben+E+King",
       "compingTip": "低音線是這首歌的靈魂。沒有貝斯手的話，請一把吉他專心彈低音線，另一把彈輕的切分伴奏。",

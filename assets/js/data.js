@@ -23,7 +23,7 @@ export function makeSong(abc, entry = {}, rawMeta = {}) {
     title: meta.title || field('T') || entry.title || entry.id,
     subtitle: meta.subtitle || field('C') || '',
     genre: meta.genre || '',
-    bpm: meta.bpm || (q ? parseInt(q[1], 10) : null) || entry.bpm || 100,
+    bpm: (q ? parseInt(q[1], 10) : null) || entry.bpm || 100,  // 速度只看譜檔的 Q:
     feel: meta.feel || 'strum',
     reference: meta.reference || '',
     compingTip: meta.compingTip || '',
@@ -70,7 +70,7 @@ export async function loadData() {
       abc: null, // 尚未載入
       title: meta.title || entry.title || entry.id,
       genre: meta.genre || '',
-      bpm: meta.bpm || entry.bpm || 100,
+      bpm: entry.bpm || 100,
       key: entry.key || '',            // 曲目列表上顯示的調性，例如 Am、Eb
       inSetlist: event.setlist.includes(entry.id),
       entry,
