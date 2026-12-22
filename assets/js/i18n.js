@@ -177,10 +177,10 @@ const STRINGS = {
   'looper.pad': ['抒情長音', 'Ballad pads'],
 
   // ===== 上傳預覽 =====
-  'upload.title': ['新增樂譜', 'Add a chart'],
+  'upload.title': ['新增／編輯樂譜', 'Add or edit a chart'],
   'upload.intro': [
-    '網站上的譜一律用 ABC 格式。把 MuseScore 匯出的 MXL 拖進來，這裡會轉成 ABC，你可以直接修改（例如調性、標題、段落），確認沒問題後一鍵在 GitHub 建立檔案。轉換只在你的瀏覽器裡進行，不會上傳任何東西。',
-    'Every chart on the site is in ABC. Drop in an MXL exported from MuseScore and it is converted to ABC here. Fix anything you need (key, title, sections), then create the file on GitHub in one click. The conversion runs in your browser and nothing is uploaded.',
+    '網站上的譜一律用 ABC 格式。要改現有的譜，在譜的下方按「✎ 編輯這首」；要新增曲子，把 MuseScore 匯出的 MXL 拖進來，這裡會轉成 ABC。改好按「儲存到網站」，大約一分鐘後就上線。',
+    'Every chart on the site is in ABC. To change a chart, click “✎ Edit this chart” under it. To add one, drop in an MXL exported from MuseScore and it is converted to ABC here. Click “Save to the site” and it goes live about a minute later.',
   ],
   'upload.drop': ['把檔案拖到這裡，或點一下選擇檔案', 'Drop a file here, or click to choose one'],
   'upload.formats': ['支援 .mxl、.musicxml、.xml、.abc（MuseScore：檔案 → 匯出 → MusicXML）', 'Accepts .mxl, .musicxml, .xml and .abc (MuseScore: File → Export → MusicXML)'],
@@ -195,8 +195,8 @@ const STRINGS = {
   'upload.nameOk': ['分享連結會是 scores.html?song={name}', 'Its link will be scores.html?song={name}'],
   'upload.nameBad': ['檔名只能用英文小寫、數字和連字號，例如 autumn-leaves', 'Use lowercase letters, numbers and hyphens only, e.g. autumn-leaves'],
   'upload.nameExists': [
-    '已經有一首叫 {name} 了。換個檔名；或要取代它，請到 GitHub 打開 scores/{name}.abc，按鉛筆圖示，把內容換成這份。',
-    'There is already a chart called {name}. Pick another name, or to replace it open scores/{name}.abc on GitHub, click the pencil icon and paste this in.',
+    '已經有一首叫 {name} 了。換個檔名；要改那一首，請切到它，在譜的下方按「✎ 編輯這首」。',
+    'There is already a chart called {name}. Pick another name, or to change that chart, open it and click “✎ Edit this chart” under the score.',
   ],
   'upload.create': ['在 GitHub 建立這個檔案 ↗', 'Create this file on GitHub ↗'],
   'upload.copy': ['複製 ABC', 'Copy ABC'],
@@ -204,13 +204,62 @@ const STRINGS = {
   'upload.copyFailed': ['瀏覽器不允許複製，請手動選取上面的文字複製', 'Your browser blocked copying. Select the text above and copy it.'],
   'upload.tooLong': ['譜太長，沒辦法直接帶進 GitHub。ABC 已經複製好了，請在 GitHub 的編輯框貼上。', 'The chart is too long to pass to GitHub directly. The ABC is copied; paste it into the editor on GitHub.'],
   'upload.tooLongNoCopy': ['譜太長，沒辦法直接帶進 GitHub。請先按「複製 ABC」，再到 GitHub 的編輯框貼上。', 'The chart is too long to pass to GitHub directly. Click “Copy ABC”, then paste it into the editor on GitHub.'],
-  'upload.step1': [
-    '按「在 GitHub 建立這個檔案」，GitHub 會打開新增檔案的頁面，檔名和內容都已經填好，按右上角的 <b>Commit changes</b> 就完成了。',
-    'Click “Create this file on GitHub”. GitHub opens a new-file page with the name and content filled in; click <b>Commit changes</b> at the top right.',
+
+  // ===== 編輯樂譜、網站直接存檔 =====
+  'editor.editThis': ['✎ 編輯這首', '✎ Edit this chart'],
+  'editor.editing': ['正在編輯', 'Editing'],
+  'editor.newSong': ['新增曲目', 'New chart'],
+  'editor.close': ['結束編輯', 'Close the editor'],
+  'editor.previewing': ['預覽已更新：{key}，{bars} 小節。上方的譜和和弦循環也會跟著變（還沒存檔）。', 'Preview updated: {key}, {bars} bars. The score and chord looper above follow your edits (not saved yet).'],
+  'editor.fixedName': ['編輯現有曲目時不能改檔名。', 'The file name can\'t change while editing an existing chart.'],
+  'editor.save': ['儲存到網站', 'Save to the site'],
+  'editor.saveNeedsToken': ['儲存到網站（要先設定）', 'Save to the site (set up first)'],
+  'editor.revert': ['還原', 'Undo my changes'],
+  'editor.editOnGitHub': ['改到 GitHub 上編輯 ↗', 'Edit on GitHub instead ↗'],
+  'editor.pasteOnGitHub': ['ABC 已經複製好了：在 GitHub 的編輯框全選後貼上，再按 Commit changes。', 'The ABC is copied. On GitHub, select all in the editor, paste, then click Commit changes.'],
+  'editor.saving': ['儲存中…', 'Saving…'],
+  'editor.saved': ['已儲存。大約一分鐘後網站就會更新（其他人可能要重新整理）。', 'Saved. The site updates in about a minute (others may need to refresh).'],
+  'editor.savedToast': ['已儲存到網站', 'Saved to the site'],
+  'editor.viewCommit': ['看這次的修改 ↗', 'See the change ↗'],
+  'editor.noChanges': ['沒有修改，不用儲存。', 'Nothing changed, so there\'s nothing to save.'],
+  'editor.reverted': ['已還原成打開時的樣子。', 'Back to how it was when you opened it.'],
+  'editor.needToken': ['這台裝置還不能直接存檔：請先在下方設定 GitHub 金鑰（只要一次）。或用「GitHub」按鈕到 GitHub 上存。', 'This device can\'t save yet. Set up a GitHub key below (once), or use the GitHub button to save there.'],
+  'editor.confirmDiscard': ['還有沒儲存的修改，確定要放棄嗎？', 'You have unsaved changes. Discard them?'],
+  'editor.errToken': ['GitHub 金鑰無效或已過期，請在下方重新設定。', 'The GitHub key is invalid or has expired. Set it up again below.'],
+  'editor.errPermission': ['這把金鑰沒有這個 repo 的寫入權限。建立金鑰時要選這個 repo，並把 Contents 設成 Read and write。', 'This key can\'t write to this repository. When creating it, pick this repository and set Contents to Read and write.'],
+  'editor.errConflict': ['存檔時和 GitHub 上的版本衝突。請重新整理頁面再改一次。', 'Your save conflicted with the version on GitHub. Refresh the page and try again.'],
+  'editor.errChanged': ['GitHub 上的這首在你打開之後被改過了（可能是別人剛存，或剛部署還沒更新）。為了不蓋掉別人的修改，這次沒有存。請先按「複製 ABC」保留你的版本，等一分鐘重新整理後再改。', 'This chart changed on GitHub after you opened it (someone saved, or a deploy is still running). To avoid overwriting it, nothing was saved. Click “Copy ABC” to keep your version, wait a minute, refresh and try again.'],
+  'editor.errExists': ['GitHub 上已經有 scores/{name}.abc 了（可能還沒部署到網站）。請換個檔名。', 'scores/{name}.abc already exists on GitHub (it may not be on the site yet). Pick another name.'],
+  'editor.errMissing': ['GitHub 上找不到 {path}。', '{path} isn\'t on GitHub.'],
+  'editor.errOther': ['GitHub 回應錯誤（{status}）：{detail}', 'GitHub returned an error ({status}): {detail}'],
+  'editor.errNetwork': ['連不上 GitHub，請檢查網路後再試一次。', 'Couldn\'t reach GitHub. Check your connection and try again.'],
+  'editor.tokenTitle': ['網站存檔設定（GitHub 金鑰）', 'Saving from the site (GitHub key)'],
+  'editor.tokenSet': ['✓ 這台裝置已設定', '✓ Set up on this device'],
+  'editor.tokenNotSet': ['尚未設定', 'Not set up'],
+  'editor.tokenWhy': [
+    '網站本身沒有伺服器，存檔是直接寫進 GitHub。所以每位編輯者要在自己的瀏覽器裡放一把「只能改這個網站內容」的 GitHub 金鑰，只要設定一次：',
+    'The site has no server of its own, so saving writes straight to GitHub. Each editor keeps a GitHub key in their own browser that can only change this site\'s files. You only set it up once:',
   ],
-  'upload.step2': [
-    '大約一分鐘後網站就會出現這首曲子。原始的 MXL 不需要上傳。想補上曲風和練習提示，可以在 <code>data/songs.json</code> 加一筆（選填）。',
-    'It appears on the site about a minute later. You don\'t need to upload the MXL. To add a genre or practice tips, add an entry to <code>data/songs.json</code> (optional).',
+  'editor.tokenSteps': [
+    '<li>打開 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub 的建立金鑰頁面 ↗</a>（要先登入 GitHub）。</li>' +
+    '<li><b>Token name</b> 隨便取，例如「jam 網站」。<b>Expiration</b> 選一年（到期再建一把新的）。</li>' +
+    '<li><b>Repository access</b> 選 <b>Only select repositories</b>，選 <code>{repo}</code>。</li>' +
+    '<li><b>Permissions</b> 裡加上 <b>Contents</b>，設成 <b>Read and write</b>。其他都不用開。</li>' +
+    '<li>按 <b>Generate token</b>，複製那串 <code>github_pat_…</code>，貼到下面按「儲存金鑰」。</li>',
+    '<li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub\'s new-token page ↗</a> (sign in to GitHub first).</li>' +
+    '<li>Give it any <b>Token name</b>, e.g. “jam site”. Set <b>Expiration</b> to a year (make a new one when it expires).</li>' +
+    '<li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <code>{repo}</code>.</li>' +
+    '<li>Under <b>Permissions</b>, add <b>Contents</b> and set it to <b>Read and write</b>. Nothing else is needed.</li>' +
+    '<li>Click <b>Generate token</b>, copy the <code>github_pat_…</code> string, paste it below and click “Save key”.</li>',
+  ],
+  'editor.tokenSave': ['儲存金鑰', 'Save key'],
+  'editor.tokenClear': ['從這台裝置移除', 'Remove from this device'],
+  'editor.tokenChecking': ['檢查金鑰中…', 'Checking the key…'],
+  'editor.tokenOk': ['金鑰可以用了。現在可以直接按「儲存到網站」。', 'The key works. You can now click “Save to the site”.'],
+  'editor.tokenCleared': ['已從這台裝置移除金鑰。', 'The key was removed from this device.'],
+  'editor.tokenNote': [
+    '金鑰只存在這台裝置的這個瀏覽器裡，不會放進網站，別人看不到。換電腦或手機要再貼一次。不要把金鑰傳給別人或貼到群組；不小心外流的話，到 GitHub 的同一個頁面把它刪掉就好。',
+    'The key stays in this browser on this device. It is never put on the site and nobody else can see it. Paste it again on another computer or phone. Don\'t share it or post it in the group chat; if it leaks, delete it on the same GitHub page.',
   ],
   'upload.downloadAbc': ['下載 .abc', 'Download .abc'],
   'upload.converting': ['正在轉換 {name}…', 'Converting {name}…'],

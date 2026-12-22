@@ -62,7 +62,7 @@
       <div id="form-map" class="formmap"></div>
 
       <div class="paper"><div id="paper"></div></div>
-      <p class="source-link"><a id="song-source" class="hidden muted" download></a></p>
+      <p class="source-link"><a id="song-source" class="hidden muted" download></a><button id="edit-song" class="linkbtn" data-i18n="editor.editThis"></button></p>
 
       <div id="song-tips" class="tips cols-2">
         <div><h3 data-i18n="scores.comping"></h3><p id="song-comping-tip"></p></div>
@@ -102,28 +102,42 @@
       </label>
 
       <div id="upload-result" class="hidden converter">
+        <div id="editor-head" class="editor-head"></div>
         <p id="upload-message"></p>
 
         <label class="label" for="upload-abc" data-i18n="upload.abcLabel"></label>
         <textarea id="upload-abc" rows="14" spellcheck="false" autocomplete="off"></textarea>
         <p class="muted small" style="margin:4px 0 0" data-i18n-html="upload.abcHelp"></p>
 
-        <p class="label" style="margin:18px 0 0" data-i18n="upload.livePreview"></p>
-        <div class="paper"><div id="upload-paper"></div></div>
-
         <div class="conv-save">
           <label class="filename"><span data-i18n="upload.fileName"></span> <span class="path">scores/<input id="upload-name" type="text" spellcheck="false" autocomplete="off">.abc</span></label>
           <p id="upload-name-note" class="small muted"></p>
           <div class="btn-row">
-            <button id="create-on-github" class="btn solid" data-i18n="upload.create"></button>
+            <button id="save-to-site" class="btn solid" data-i18n="editor.save"></button>
+            <button id="revert-edit" class="btn sm hidden" data-i18n="editor.revert"></button>
+            <button id="create-on-github" class="btn sm"></button>
             <button id="copy-abc" class="btn sm" data-i18n="upload.copy"></button>
             <button id="download-abc" class="btn sm" data-i18n="upload.downloadAbc"></button>
           </div>
-          <ol class="steps">
-            <li data-i18n-html="upload.step1"></li>
-            <li data-i18n-html="upload.step2"></li>
-          </ol>
+          <p id="save-status" class="small" aria-live="polite"></p>
+
+          <!-- 網站直接存檔：每個編輯者在自己的瀏覽器裡放一把 GitHub 金鑰 -->
+          <details id="token-box" class="token-box">
+            <summary><span data-i18n="editor.tokenTitle"></span> <span id="token-state" class="muted"></span></summary>
+            <p class="small" data-i18n="editor.tokenWhy"></p>
+            <ol id="token-steps" class="steps small"></ol>
+            <div class="token-row">
+              <input id="token-input" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+              <button id="token-save" class="btn sm" data-i18n="editor.tokenSave"></button>
+              <button id="token-clear" class="btn sm" data-i18n="editor.tokenClear"></button>
+            </div>
+            <p id="token-msg" class="small"></p>
+            <p class="small muted" data-i18n="editor.tokenNote"></p>
+          </details>
         </div>
+
+        <p class="label" style="margin:18px 0 0" data-i18n="upload.livePreview"></p>
+        <div class="paper"><div id="upload-paper"></div></div>
       </div>
     </section>
   </main>

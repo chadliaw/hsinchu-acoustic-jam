@@ -32,6 +32,7 @@
 │     ├─ music.js     ← 和弦解析、移調、從 ABC 抽出和弦與段落
 │     ├─ theory.js    ← 音階定義（含正確拼法）、五度圈資料
 │     ├─ audio.js     ← 共用 AudioContext、前瞻排程器、撥弦音色
+│     ├─ editor.js    ← 樂譜編輯器：新增（MXL → ABC）、編輯、直接存回 GitHub
 │     ├─ score.js / chord-looper.js / metronome.js / state.js
 │     └─ ui.js        ← 共用導覽列、頁尾、報名彈窗
 ├─ scripts/
@@ -78,20 +79,35 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
 - **網誌**：見下方「英文文章」。
 - **介面上的固定文字**（按鈕、標題、說明）在 `assets/js/i18n.js`，每一行是 `'key': ['中文', 'English']`。
 
-### 新增一首曲目（網站的譜一律是 ABC）
+### 新增或修改樂譜（在網站上就能做）
+網站的譜一律是 ABC。修改和新增都在樂譜頁完成，按「儲存到網站」就會存回 GitHub，大約一分鐘後上線。
+
+**第一次使用：設定 GitHub 金鑰（每台裝置一次）**
+網站本身沒有伺服器，存檔是直接寫進 GitHub，所以每位編輯者要在自己的瀏覽器裡放一把只能改這個 repo 內容的金鑰：
+1. 打開 <https://github.com/settings/personal-access-tokens/new>（要先登入 GitHub）。
+2. Token name 隨便取；Expiration 選一年（到期再建一把）。
+3. Repository access 選 **Only select repositories** → `hsinchu-acoustic-jam`。
+4. Permissions 加上 **Contents**，設成 **Read and write**，其他都不用開。
+5. 按 Generate token，複製 `github_pat_…`，貼到樂譜頁「網站存檔設定（GitHub 金鑰）」裡按「儲存金鑰」。
+
+金鑰只存在那台裝置的瀏覽器裡（localStorage），不會進網站程式。換電腦或手機要再貼一次。要讓其他團員也能編輯：到 GitHub repo 的 Settings → Collaborators 邀請對方，對方再用自己的帳號建一把金鑰。金鑰外流的話，到同一個 GitHub 頁面刪掉就好。
+
+**修改現有的譜**：在樂譜頁切到那一首，按譜下方的「**✎ 編輯這首**」。直接改 ABC，上方的譜、和弦循環、下方的預覽都會跟著變；改好按「儲存到網站」。不想要了按「還原」或「結束編輯」。如果 GitHub 上的版本在你打開之後被改過（例如別人剛存），網站會停下來不蓋掉，請先複製自己的版本、重新整理再改。
+
+**新增一首曲目**
 網站只讀 `scores/` 裡的 `.abc` 檔。MuseScore 的 MXL 只是「匯入格式」：先在網站上轉成 ABC，再把 ABC 存進 GitHub。
 
 1. 在 MuseScore（或 Finale、Sibelius、Dorico）完成 Lead Sheet：旋律＋**和弦記號（Chord Symbol）**，段落用**排練記號（Rehearsal Mark）** A、B…。
 2. 匯出：MuseScore 選「檔案 → 匯出 → MusicXML（.mxl）」。
-3. 打開網站樂譜頁最下方的「**新增樂譜**」，把 .mxl 拖進去：
+3. 打開網站樂譜頁最下方的「**新增／編輯樂譜**」，把 .mxl 拖進去：
    - 會轉成可以直接修改的 ABC 文字，下面有即時預覽；曲目列表最上面也會多一首「預覽」，可以試聽、移調、試和弦循環。
    - 常改的地方：`K:` 調性（小調要寫 `K:Em`，MuseScore 常常沒標大小調）、`C:` 作曲者、`Q:1/4=120` 速度。
    - 檔名會依曲名自動填好（英文小寫和連字號，例如 `autumn-leaves`）。檔名就是曲目代號，用於 `event.json` 的 setlist 與網址。
-4. 按「**在 GitHub 建立這個檔案**」：GitHub 會打開新增檔案的頁面，檔名和內容都已經填好，按 **Commit changes** 就完成了（需要先登入 GitHub）。
+4. 按「**儲存到網站**」。（還沒設定金鑰的裝置，可以按「在 GitHub 建立這個檔案」：GitHub 會打開新增檔案的頁面，檔名和內容都已經填好，按 **Commit changes** 就完成。）
 5. 大約一分鐘後就會出現在網站上。曲名、調性、拍號、速度都從 ABC 讀取。
 6. （選填）在 `data/songs.json` 加一筆同 id 的資料，補上曲風、建議速度、伴奏型態（`feel`：`pompe` / `strum` / `pad`）、YouTube 參考、練習提示。英文的提示寫在那一筆的 `"en": { "compingTip": "…", "soloTip": "…" }`。
 
-**修改已經上線的譜**：到 GitHub 打開 `scores/<id>.abc`，按鉛筆圖示直接改，Commit 後就會更新。
+也可以照舊到 GitHub 打開 `scores/<id>.abc`，按鉛筆圖示直接改。
 
 **MXL 轉換支援**：調號、拍號、速度、高音／低音譜號、臨時記號、附點、三連音等連音、延音線、和聲音、和弦記號（含 b9、#11、轉位低音）、排練記號 → 段落、反覆記號與 1./2. 房、終止線、文字標示、弱起小節、曲中換調、八分音符的 beam（照 MuseScore 裡的設定）。
 **不支援／會略過**：只取第一個樂器的第一個聲部（多聲部、鋼琴左手會略過）、歌詞、力度、倚音。移調樂器（例如 Bb 單簧管分譜）請匯出**音樂會音高（Concert Pitch）**版本。

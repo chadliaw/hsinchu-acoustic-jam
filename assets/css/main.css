@@ -160,6 +160,9 @@ label.inline { display: inline-flex; align-items: center; gap: 8px; font-size: 1
 .abcjs-playing, #paper .abcjs-playing { fill: var(--mark); stroke: var(--mark); }
 .part-box { fill: none; stroke: var(--ink); stroke-width: 1.6; }
 .source-link { text-align: right; font-size: 13px; margin: 6px 0 0; }
+.source-link .linkbtn { margin-left: 14px; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--faint); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; cursor: pointer; }
+.linkbtn:hover { color: var(--ink); }
 
 .tips { margin-top: 28px; }
 .tips p { margin: 0; font-size: 15px; }
@@ -208,6 +211,17 @@ label.inline { display: inline-flex; align-items: center; gap: 8px; font-size: 1
 .filename input { font: inherit; width: 16em; max-width: 60vw; background: transparent; border: 0; border-bottom: 1px solid var(--ink); padding: 2px 4px; }
 #upload-name-note { margin: 4px 0 10px; }
 #upload-name-note.err { color: var(--mark); }
+.editor-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; border-bottom: 1px solid var(--ink); padding-bottom: 4px; margin-bottom: 8px; }
+.editor-head b { font-family: var(--hand); font-size: 24px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.solid:disabled:hover { background: var(--ink); border-color: var(--ink); }
+#save-status { margin: 8px 0 0; min-height: 1.5em; }
+.token-box { margin-top: 18px; border: 1px solid var(--soft); padding: 8px 12px; }
+.token-box[open] { border-color: var(--ink); }
+.token-box summary { color: var(--ink); font-size: 15px; }
+.token-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.token-row input { flex: 1; min-width: 200px; font: 14px var(--mono); background: transparent; border: 1px solid var(--ink); padding: 4px 8px; }
+#token-msg { margin: 6px 0 0; min-height: 1.5em; }
 .steps { padding-left: 1.3em; margin: 10px 0; font-size: 15px; }
 .steps li { margin: 4px 0; }
 details summary { cursor: pointer; color: var(--faint); font-size: 14px; }
