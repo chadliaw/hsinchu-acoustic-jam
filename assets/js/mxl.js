@@ -302,7 +302,8 @@ export function musicXmlToAbc(xmlText, { measuresPerLine = 4 } = {}) {
     }
     if (mIdx === measures.length - 1 && rightBar === '|') rightBar = '|]';
     line.push(rightBar);
-    measuresInLine++;
+    // 弱起小節（開頭不完整的那一小節）不算進「一行幾小節」，第一行才會有完整的四小節
+    if (!(mIdx === 0 && measure.getAttribute('implicit') === 'yes')) measuresInLine++;
   });
   flush();
 
