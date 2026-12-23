@@ -1,0 +1,35 @@
+X:1
+T:Major: Diatonic Chords
+%type: diatonic
+%style: Jazz
+%level: 2
+%note: 大調音階的順接和弦，每段沿音階往上到高八度，再原路倒著彈回來。三和弦：原位 1-3-5、第一轉位 3-5-1、第二轉位 5-1-3。七和弦：原位 1-3-5-7、第一轉位 3-5-7-1、第二轉位 5-7-1-3、第三轉位 7-1-3-5、Drop 2 5-1-3-7（把原位由上往下第二個音降低八度）。各級三和弦依序是大、小、小、大、大、小、減；七和弦依序是maj7、m7、m7、maj7、7、m7、m7b5。
+%note-en: Diatonic chords in major. Each section climbs the scale to the octave, then retraces every note back down. Triads: root 1-3-5, 1st inversion 3-5-1, 2nd inversion 5-1-3. 7th chords: root 1-3-5-7, 1st inversion 3-5-7-1, 2nd inversion 5-7-1-3, 3rd inversion 7-1-3-5, drop 2 5-1-3-7 (the root-position chord with its second-highest note dropped an octave). Triad qualities in order: major, minor, minor, major, major, minor, diminished. 7th-chord qualities: maj7, m7, m7, maj7, 7, m7, m7b5.
+M:4/4
+L:1/8
+Q:1/4=70
+K:C
+P:Triads: Root Position
+"C"(3CEG "Dm"(3DFA "Em"(3EGB "F"(3FAc | "G"(3GBd "Am"(3Ace "Bdim"(3Bdf "C"(3ceg |
+"C"(3gec "Bdim"(3fdB "Am"(3ecA "G"(3dBG | "F"(3cAF "Em"(3BGE "Dm"(3AFD "C"(3GEC ||
+P:Triads: 1st Inversion
+"C"(3EGc "Dm"(3FAd "Em"(3GBe "F"(3Acf | "G"(3Bdg "Am"(3cea "Bdim"(3dfb "C"(3egc' |
+"C"(3c'ge "Bdim"(3bfd "Am"(3aec "G"(3gdB | "F"(3fcA "Em"(3eBG "Dm"(3dAF "C"(3cGE ||
+P:Triads: 2nd Inversion
+"C"(3Gce "Dm"(3Adf "Em"(3Beg "F"(3cfa | "G"(3dgb "Am"(3eac' "Bdim"(3fbd' "C"(3gc'e' |
+"C"(3e'c'g "Bdim"(3d'bf "Am"(3c'ae "G"(3bgd | "F"(3afc "Em"(3geB "Dm"(3fdA "C"(3ecG ||
+P:7th Chords: Root Position
+"Cmaj7"CEGB "Dm7"DFAc | "Em7"EGBd "Fmaj7"FAce | "G7"GBdf "Am7"Aceg | "Bm7b5"Bdfa "Cmaj7"cegb |
+"Cmaj7"bgec "Bm7b5"afdB | "Am7"gecA "G7"fdBG | "Fmaj7"ecAF "Em7"dBGE | "Dm7"cAFD "Cmaj7"BGEC ||
+P:7th Chords: 1st Inversion
+"Cmaj7"EGBc "Dm7"FAcd | "Em7"GBde "Fmaj7"Acef | "G7"Bdfg "Am7"cega | "Bm7b5"dfab "Cmaj7"egbc' |
+"Cmaj7"c'bge "Bm7b5"bafd | "Am7"agec "G7"gfdB | "Fmaj7"fecA "Em7"edBG | "Dm7"dcAF "Cmaj7"cBGE ||
+P:7th Chords: 2nd Inversion
+"Cmaj7"GBce "Dm7"Acdf | "Em7"Bdeg "Fmaj7"cefa | "G7"dfgb "Am7"egac' | "Bm7b5"fabd' "Cmaj7"gbc'e' |
+"Cmaj7"e'c'bg "Bm7b5"d'baf | "Am7"c'age "G7"bgfd | "Fmaj7"afec "Em7"gedB | "Dm7"fdcA "Cmaj7"ecBG ||
+P:7th Chords: 3rd Inversion
+"Cmaj7"B,CEG "Dm7"CDFA | "Em7"DEGB "Fmaj7"EFAc | "G7"FGBd "Am7"GAce | "Bm7b5"ABdf "Cmaj7"Bceg |
+"Cmaj7"gecB "Bm7b5"fdBA | "Am7"ecAG "G7"dBGF | "Fmaj7"cAFE "Em7"BGED | "Dm7"AFDC "Cmaj7"GECB, ||
+P:7th Chords: Drop 2
+"Cmaj7"G,CEB "Dm7"A,DFc | "Em7"B,EGd "Fmaj7"CFAe | "G7"DGBf "Am7"EAcg | "Bm7b5"FBda "Cmaj7"Gceb |
+"Cmaj7"becG "Bm7b5"adBF | "Am7"gcAE "G7"fBGD | "Fmaj7"eAFC "Em7"dGEB, | "Dm7"cFDA, "Cmaj7"BECG, |]

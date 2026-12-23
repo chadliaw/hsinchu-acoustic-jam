@@ -42,83 +42,13 @@
                          "key":  "Am"
                      },
                      {
-                         "id":  "harmonic-minor-7ths-1st-inversion",
-                         "file":  "practice/harmonic-minor-7ths-1st-inversion.abc",
-                         "title":  "Harmonic Minor 7th Chords: 1st Inversion",
-                         "type":  "sevenths",
-                         "style":  "Harmonic Minor",
+                         "id":  "harmonic-minor-diatonic-chords",
+                         "file":  "practice/harmonic-minor-diatonic-chords.abc",
+                         "title":  "Harmonic Minor: Diatonic Chords",
+                         "type":  "diatonic",
+                         "style":  "Jazz",
                          "level":  2,
-                         "bpm":  80,
-                         "key":  "Cm"
-                     },
-                     {
-                         "id":  "harmonic-minor-7ths-2nd-inversion",
-                         "file":  "practice/harmonic-minor-7ths-2nd-inversion.abc",
-                         "title":  "Harmonic Minor 7th Chords: 2nd Inversion",
-                         "type":  "sevenths",
-                         "style":  "Harmonic Minor",
-                         "level":  2,
-                         "bpm":  80,
-                         "key":  "Cm"
-                     },
-                     {
-                         "id":  "harmonic-minor-7ths-3rd-inversion",
-                         "file":  "practice/harmonic-minor-7ths-3rd-inversion.abc",
-                         "title":  "Harmonic Minor 7th Chords: 3rd Inversion",
-                         "type":  "sevenths",
-                         "style":  "Harmonic Minor",
-                         "level":  2,
-                         "bpm":  80,
-                         "key":  "Cm"
-                     },
-                     {
-                         "id":  "harmonic-minor-7ths-drop-2",
-                         "file":  "practice/harmonic-minor-7ths-drop-2.abc",
-                         "title":  "Harmonic Minor 7th Chords: Drop 2",
-                         "type":  "sevenths",
-                         "style":  "Harmonic Minor",
-                         "level":  3,
-                         "bpm":  80,
-                         "key":  "Cm"
-                     },
-                     {
-                         "id":  "harmonic-minor-7ths-root",
-                         "file":  "practice/harmonic-minor-7ths-root.abc",
-                         "title":  "Harmonic Minor 7th Chords: Root Position",
-                         "type":  "sevenths",
-                         "style":  "Harmonic Minor",
-                         "level":  1,
-                         "bpm":  80,
-                         "key":  "Cm"
-                     },
-                     {
-                         "id":  "harmonic-minor-triads-1st-inversion",
-                         "file":  "practice/harmonic-minor-triads-1st-inversion.abc",
-                         "title":  "Harmonic Minor Triads: 1st Inversion",
-                         "type":  "triads",
-                         "style":  "Harmonic Minor",
-                         "level":  2,
-                         "bpm":  60,
-                         "key":  "Cm"
-                     },
-                     {
-                         "id":  "harmonic-minor-triads-2nd-inversion",
-                         "file":  "practice/harmonic-minor-triads-2nd-inversion.abc",
-                         "title":  "Harmonic Minor Triads: 2nd Inversion",
-                         "type":  "triads",
-                         "style":  "Harmonic Minor",
-                         "level":  2,
-                         "bpm":  60,
-                         "key":  "Cm"
-                     },
-                     {
-                         "id":  "harmonic-minor-triads-root",
-                         "file":  "practice/harmonic-minor-triads-root.abc",
-                         "title":  "Harmonic Minor Triads: Root Position",
-                         "type":  "triads",
-                         "style":  "Harmonic Minor",
-                         "level":  1,
-                         "bpm":  60,
+                         "bpm":  70,
                          "key":  "Cm"
                      },
                      {
@@ -132,53 +62,13 @@
                          "key":  "C"
                      },
                      {
-                         "id":  "major-7ths-1st-inversion",
-                         "file":  "practice/major-7ths-1st-inversion.abc",
-                         "title":  "Major 7th Chords: 1st Inversion",
-                         "type":  "sevenths",
-                         "style":  "Major",
+                         "id":  "major-diatonic-chords",
+                         "file":  "practice/major-diatonic-chords.abc",
+                         "title":  "Major: Diatonic Chords",
+                         "type":  "diatonic",
+                         "style":  "Jazz",
                          "level":  2,
-                         "bpm":  80,
-                         "key":  "C"
-                     },
-                     {
-                         "id":  "major-7ths-2nd-inversion",
-                         "file":  "practice/major-7ths-2nd-inversion.abc",
-                         "title":  "Major 7th Chords: 2nd Inversion",
-                         "type":  "sevenths",
-                         "style":  "Major",
-                         "level":  2,
-                         "bpm":  80,
-                         "key":  "C"
-                     },
-                     {
-                         "id":  "major-7ths-3rd-inversion",
-                         "file":  "practice/major-7ths-3rd-inversion.abc",
-                         "title":  "Major 7th Chords: 3rd Inversion",
-                         "type":  "sevenths",
-                         "style":  "Major",
-                         "level":  2,
-                         "bpm":  80,
-                         "key":  "C"
-                     },
-                     {
-                         "id":  "major-7ths-drop-2",
-                         "file":  "practice/major-7ths-drop-2.abc",
-                         "title":  "Major 7th Chords: Drop 2",
-                         "type":  "sevenths",
-                         "style":  "Major",
-                         "level":  3,
-                         "bpm":  80,
-                         "key":  "C"
-                     },
-                     {
-                         "id":  "major-7ths-root",
-                         "file":  "practice/major-7ths-root.abc",
-                         "title":  "Major 7th Chords: Root Position",
-                         "type":  "sevenths",
-                         "style":  "Major",
-                         "level":  1,
-                         "bpm":  80,
+                         "bpm":  70,
                          "key":  "C"
                      },
                      {
@@ -192,113 +82,13 @@
                          "key":  "C"
                      },
                      {
-                         "id":  "major-triads-1st-inversion",
-                         "file":  "practice/major-triads-1st-inversion.abc",
-                         "title":  "Major Triads: 1st Inversion",
-                         "type":  "triads",
-                         "style":  "Major",
+                         "id":  "melodic-minor-diatonic-chords",
+                         "file":  "practice/melodic-minor-diatonic-chords.abc",
+                         "title":  "Melodic Minor: Diatonic Chords",
+                         "type":  "diatonic",
+                         "style":  "Jazz",
                          "level":  2,
-                         "bpm":  60,
-                         "key":  "C"
-                     },
-                     {
-                         "id":  "major-triads-2nd-inversion",
-                         "file":  "practice/major-triads-2nd-inversion.abc",
-                         "title":  "Major Triads: 2nd Inversion",
-                         "type":  "triads",
-                         "style":  "Major",
-                         "level":  2,
-                         "bpm":  60,
-                         "key":  "C"
-                     },
-                     {
-                         "id":  "major-triads-root",
-                         "file":  "practice/major-triads-root.abc",
-                         "title":  "Major Triads: Root Position",
-                         "type":  "triads",
-                         "style":  "Major",
-                         "level":  1,
-                         "bpm":  60,
-                         "key":  "C"
-                     },
-                     {
-                         "id":  "melodic-minor-7ths-1st-inversion",
-                         "file":  "practice/melodic-minor-7ths-1st-inversion.abc",
-                         "title":  "Melodic Minor 7th Chords: 1st Inversion",
-                         "type":  "sevenths",
-                         "style":  "Melodic Minor",
-                         "level":  2,
-                         "bpm":  80,
-                         "key":  "Cm"
-                     },
-                     {
-                         "id":  "melodic-minor-7ths-2nd-inversion",
-                         "file":  "practice/melodic-minor-7ths-2nd-inversion.abc",
-                         "title":  "Melodic Minor 7th Chords: 2nd Inversion",
-                         "type":  "sevenths",
-                         "style":  "Melodic Minor",
-                         "level":  2,
-                         "bpm":  80,
-                         "key":  "Cm"
-                     },
-                     {
-                         "id":  "melodic-minor-7ths-3rd-inversion",
-                         "file":  "practice/melodic-minor-7ths-3rd-inversion.abc",
-                         "title":  "Melodic Minor 7th Chords: 3rd Inversion",
-                         "type":  "sevenths",
-                         "style":  "Melodic Minor",
-                         "level":  2,
-                         "bpm":  80,
-                         "key":  "Cm"
-                     },
-                     {
-                         "id":  "melodic-minor-7ths-drop-2",
-                         "file":  "practice/melodic-minor-7ths-drop-2.abc",
-                         "title":  "Melodic Minor 7th Chords: Drop 2",
-                         "type":  "sevenths",
-                         "style":  "Melodic Minor",
-                         "level":  3,
-                         "bpm":  80,
-                         "key":  "Cm"
-                     },
-                     {
-                         "id":  "melodic-minor-7ths-root",
-                         "file":  "practice/melodic-minor-7ths-root.abc",
-                         "title":  "Melodic Minor 7th Chords: Root Position",
-                         "type":  "sevenths",
-                         "style":  "Melodic Minor",
-                         "level":  1,
-                         "bpm":  80,
-                         "key":  "Cm"
-                     },
-                     {
-                         "id":  "melodic-minor-triads-1st-inversion",
-                         "file":  "practice/melodic-minor-triads-1st-inversion.abc",
-                         "title":  "Melodic Minor Triads: 1st Inversion",
-                         "type":  "triads",
-                         "style":  "Melodic Minor",
-                         "level":  2,
-                         "bpm":  60,
-                         "key":  "Cm"
-                     },
-                     {
-                         "id":  "melodic-minor-triads-2nd-inversion",
-                         "file":  "practice/melodic-minor-triads-2nd-inversion.abc",
-                         "title":  "Melodic Minor Triads: 2nd Inversion",
-                         "type":  "triads",
-                         "style":  "Melodic Minor",
-                         "level":  2,
-                         "bpm":  60,
-                         "key":  "Cm"
-                     },
-                     {
-                         "id":  "melodic-minor-triads-root",
-                         "file":  "practice/melodic-minor-triads-root.abc",
-                         "title":  "Melodic Minor Triads: Root Position",
-                         "type":  "triads",
-                         "style":  "Melodic Minor",
-                         "level":  1,
-                         "bpm":  60,
+                         "bpm":  70,
                          "key":  "Cm"
                      }
                  ]

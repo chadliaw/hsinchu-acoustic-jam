@@ -1,0 +1,35 @@
+X:1
+T:Melodic Minor: Diatonic Chords
+%type: diatonic
+%style: Jazz
+%level: 2
+%note: 旋律小音階的順接和弦，每段沿音階往上到高八度，再原路倒著彈回來。三和弦：原位 1-3-5、第一轉位 3-5-1、第二轉位 5-1-3。七和弦：原位 1-3-5-7、第一轉位 3-5-7-1、第二轉位 5-7-1-3、第三轉位 7-1-3-5、Drop 2 5-1-3-7（把原位由上往下第二個音降低八度）。各級三和弦依序是小、小、增、大、大、減、減；七和弦依序是m(maj7)、m7、maj7(#5)、7、7、m7b5、m7b5。上行、下行都用爵士旋律小音階（升六、升七級）。
+%note-en: Diatonic chords in melodic minor. Each section climbs the scale to the octave, then retraces every note back down. Triads: root 1-3-5, 1st inversion 3-5-1, 2nd inversion 5-1-3. 7th chords: root 1-3-5-7, 1st inversion 3-5-7-1, 2nd inversion 5-7-1-3, 3rd inversion 7-1-3-5, drop 2 5-1-3-7 (the root-position chord with its second-highest note dropped an octave). Triad qualities in order: minor, minor, augmented, major, major, diminished, diminished. 7th-chord qualities: m(maj7), m7, maj7(#5), 7, 7, m7b5, m7b5. Uses the jazz form, with the raised 6th and 7th both up and down.
+M:4/4
+L:1/8
+Q:1/4=70
+K:Cm
+P:Triads: Root Position
+"Cm"(3CEG "Dm"(3DF=A "Eb+"(3EG=B "F"(3FAc | "G"(3G=Bd "Adim"(3=Ace "Bdim"(3Bdf "Cm"(3ceg |
+"Cm"(3gec "Bdim"(3fd=B "Adim"(3ec=A "G"(3dBG | "F"(3c=AF "Eb+"(3=BGE "Dm"(3AFD "Cm"(3GEC ||
+P:Triads: 1st Inversion
+"Cm"(3EGc "Dm"(3F=Ad "Eb+"(3G=Be "F"(3Acf | "G"(3=Bdg "Adim"(3ce=a "Bdim"(3df=b "Cm"(3egc' |
+"Cm"(3c'ge "Bdim"(3=bfd "Adim"(3=aec "G"(3gd=B | "F"(3fc=A "Eb+"(3e=BG "Dm"(3dAF "Cm"(3cGE ||
+P:Triads: 2nd Inversion
+"Cm"(3Gce "Dm"(3=Adf "Eb+"(3=Beg "F"(3cf=a | "G"(3dg=b "Adim"(3e=ac' "Bdim"(3fbd' "Cm"(3gc'e' |
+"Cm"(3e'c'g "Bdim"(3d'=bf "Adim"(3c'=ae "G"(3bgd | "F"(3=afc "Eb+"(3ge=B "Dm"(3fd=A "Cm"(3ecG ||
+P:7th Chords: Root Position
+"C-maj7"CEG=B "Dm7"DF=Ac | "Ebmaj7(#5)"EG=Bd "F7"F=Ace | "G7"G=Bdf "Am7b5"=Aceg | "Bm7b5"=Bdf=a "C-maj7"ceg=b |
+"C-maj7"=bgec "Bm7b5"=afd=B | "Am7b5"gec=A "G7"fd=BG | "F7"ec=AF "Ebmaj7(#5)"d=BGE | "Dm7"c=AFD "C-maj7"=BGEC ||
+P:7th Chords: 1st Inversion
+"C-maj7"EG=Bc "Dm7"F=Acd | "Ebmaj7(#5)"G=Bde "F7"=Acef | "G7"=Bdfg "Am7b5"ceg=a | "Bm7b5"df=a=b "C-maj7"egbc' |
+"C-maj7"c'=bge "Bm7b5"b=afd | "Am7b5"=agec "G7"gfd=B | "F7"fec=A "Ebmaj7(#5)"ed=BG | "Dm7"dc=AF "C-maj7"c=BGE ||
+P:7th Chords: 2nd Inversion
+"C-maj7"G=Bce "Dm7"=Acdf | "Ebmaj7(#5)"=Bdeg "F7"cef=a | "G7"dfg=b "Am7b5"eg=ac' | "Bm7b5"f=a=bd' "C-maj7"gbc'e' |
+"C-maj7"e'c'=bg "Bm7b5"d'b=af | "Am7b5"c'=age "G7"=bgfd | "F7"=afec "Ebmaj7(#5)"ged=B | "Dm7"fdc=A "C-maj7"ec=BG ||
+P:7th Chords: 3rd Inversion
+"C-maj7"=B,CEG "Dm7"CDF=A | "Ebmaj7(#5)"DEG=B "F7"EF=Ac | "G7"FG=Bd "Am7b5"G=Ace | "Bm7b5"=A=Bdf "C-maj7"Bceg |
+"C-maj7"gec=B "Bm7b5"fdB=A | "Am7b5"ec=AG "G7"d=BGF | "F7"c=AFE "Ebmaj7(#5)"=BGED | "Dm7"=AFDC "C-maj7"GEC=B, ||
+P:7th Chords: Drop 2
+"C-maj7"G,CE=B "Dm7"=A,DFc | "Ebmaj7(#5)"=B,EGd "F7"CF=Ae | "G7"DG=Bf "Am7b5"E=Acg | "Bm7b5"F=Bd=a "C-maj7"Gce=b |
+"C-maj7"=becG "Bm7b5"=ad=BF | "Am7b5"gc=AE "G7"f=BGD | "F7"e=AFC "Ebmaj7(#5)"dGE=B, | "Dm7"cFD=A, "C-maj7"=BECG, |]

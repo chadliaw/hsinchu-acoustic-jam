@@ -218,7 +218,9 @@ label.inline { display: inline-flex; align-items: center; gap: 8px; font-size: 1
 .chip.is-on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .ex-new { margin: 12px 0 0; padding: 0 8px; }
 .ex-note { max-width: 42em; margin: 12px 0 0; }
-.practice-controls { margin-top: 6px; }
+.practice-controls { margin-top: 6px; position: sticky; bottom: 0; background: var(--paper); padding-bottom: 10px; z-index: 2; } /* 譜很長時，播放鍵固定在畫面下方 */
+.ex-sections { margin: 14px 0 0; gap: 6px; }
+.ex-sections:empty { display: none; }
 .practice-controls .bpm .btn { padding: 0 9px; min-width: 0; line-height: 1.6; }
 .run-status { min-height: 1.5em; margin: 8px 0 0; }
 .practice-controls label.inline { max-width: 100%; min-width: 0; }

@@ -1,6 +1,6 @@
 ﻿# 掃描 practice/ 資料夾，自動產生練習清單 data/practice.json。
 # 每個練習是一個 .abc 檔，檔名（不含副檔名）就是 id。分類、風格、難度寫在檔頭的註解行：
-#   %type: lick   （lick / scale / triads / sevenths / arpeggio / rhythm / technique / other）
+#   %type: lick   （lick / scale / diatonic / arpeggio / rhythm / technique / other）
 #   %style: Gypsy Jazz, Blues
 #   %level: 1     （1 入門、2 中級、3 進階）
 # 檔名以 _ 開頭的檔案會被略過。部署時（GitHub Actions）與本機預覽（serve.ps1）都會自動執行。

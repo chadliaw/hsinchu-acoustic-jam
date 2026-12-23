@@ -133,6 +133,8 @@ export function createPlayer() {
       t = at + passSec;
       i++;
       bufferFor(plan[i % plan.length]); // 先把下一個調的聲音算好
+      // 很長的練習：聲音很佔記憶體，只留現在和下一個調
+      if (passSec > 40) for (const k of s.buffers.keys()) if (k !== shift && k !== plan[i % plan.length]) s.buffers.delete(k);
       s.timer = setTimeout(schedule, Math.max(0, (t - ac.currentTime - LOOKAHEAD) * 1000));
     };
     schedule();

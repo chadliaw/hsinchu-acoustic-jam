@@ -11,7 +11,7 @@ import { fetchJson } from './ui.js';
 import { lang, t } from './i18n.js';
 
 /** 練習的分類（固定順序，列表依這個順序分組） */
-export const TYPES = ['lick', 'scale', 'triads', 'sevenths', 'arpeggio', 'rhythm', 'technique', 'other'];
+export const TYPES = ['lick', 'scale', 'diatonic', 'arpeggio', 'rhythm', 'technique', 'other'];
 export const LEVELS = [1, 2, 3];
 
 const META_KEYS = ['type', 'style', 'level', 'note', 'note-en'];

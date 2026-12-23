@@ -2,7 +2,7 @@
 import { loadExercises, loadAbc, TYPES, LEVELS, sortExercises } from '../practice-data.js';
 import { createPlayer, keyPlan, wrapShift, lowestShift, withTempo } from '../practice-player.js';
 import { initPracticeEditor } from '../practice-editor.js';
-import { ABC_FORMAT, abcLayout } from '../score.js';
+import { ABC_FORMAT, abcLayout, boxParts } from '../score.js';
 import { INSTRUMENTS } from '../state.js';
 import { parseKey, keyName, mod12, extractChart } from '../music.js';
 import { initLayout, showToast, scrollToHash } from '../ui.js';
@@ -25,6 +25,7 @@ const view = {
   bpm: 100,
   shown: 0,            // 譜面目前畫的是哪個移調（播放 12 個調時會變）
   timings: [],
+  section: -1,         // 只練其中一段（ABC 的 P:）；-1 = 整份
 };
 const player = createPlayer();
 
@@ -37,6 +38,7 @@ function readUrl() {
     instrument: INSTRUMENTS[p.get('inst')] ? p.get('inst') : 'c',
     keyShift: Number.isFinite(shift) ? Math.max(-6, Math.min(6, shift)) : 0,
     tab: p.get('tab') === '1',
+    section: (parseInt(p.get('part'), 10) || 0) - 1,
   };
 }
 function syncUrl() {
@@ -46,6 +48,7 @@ function syncUrl() {
   set('inst', view.instrument, 'c');
   set('shift', view.keyShift, 0);
   set('tab', view.tab ? '1' : '0', '0');
+  set('part', view.section + 1, 0);
   history.replaceState(null, '', url);
 }
 
@@ -82,6 +85,31 @@ function renderList() {
     ? `${g.label ? `<p class="label">${esc(g.label)}</p>` : ''}<ol>${g.items.map(item).join('')}</ol>` : '')).join('')
     || `<p class="muted small">${t('practice.empty')}</p>`;
   $('picker-current').textContent = view.current?.title || '';
+}
+
+// ===== 段落：ABC 裡用 P: 分段的練習，可以只顯示、只播放其中一段 =====
+function splitSections(abc) {
+  const lines = abc.split(/\r?\n/);
+  const k = lines.findIndex(l => /^K:/.test(l));
+  const head = lines.slice(0, k + 1);
+  const sections = [];
+  for (const line of lines.slice(k + 1)) {
+    const m = /^P:\s*(.+)$/.exec(line);
+    if (m) sections.push({ label: m[1].trim(), lines: [line] });
+    else if (sections.length) sections.at(-1).lines.push(line);
+    else if (line.trim()) return []; // 第一段之前就有音符：不分段
+  }
+  return sections.length > 1 ? sections.map(s => ({ label: s.label, abc: [...head, ...s.lines].join('\n') })) : [];
+}
+/** 目前要顯示和播放的 ABC：整份，或選到的那一段 */
+const activeAbc = () => splitSections(view.current.abc)[view.section]?.abc ?? view.current.abc;
+
+function renderSections() {
+  const list = splitSections(view.current.abc);
+  if (view.section >= list.length) view.section = -1;
+  const btn = (i, label) => `<button data-section="${i}" class="btn sm ${i === view.section ? 'is-on' : ''}" aria-pressed="${i === view.section}">${esc(label)}</button>`;
+  $('ex-sections').innerHTML = list.length
+    ? `<span class="muted small">${t('practice.section')}</span>${btn(-1, t('practice.whole'))}${list.map((s, i) => btn(i, s.label)).join('')}` : '';
 }
 
 // ===== 譜面 =====
@@ -132,7 +160,7 @@ function spaceLines(abc) {
 function renderScore(shift = view.keyShift) {
   if (typeof ABCJS === 'undefined') { $('paper').innerHTML = `<p class="muted">${t('scores.noEngine')}</p>`; return []; }
   view.shown = shift;
-  let abc = withTempo(view.current.abc, view.bpm);
+  let abc = withTempo(activeAbc(), view.bpm);
   const opts = {
     responsive: 'resize', add_classes: true, format: ABC_FORMAT,
     visualTranspose: writtenShift(shift),
@@ -145,6 +173,7 @@ function renderScore(shift = view.keyShift) {
     abc = spaceLines(abc);
   }
   const visualObj = ABCJS.renderAbc('paper', abc, opts)[0];
+  boxParts($('paper'));
   view.timings = visualObj ? new ABCJS.TimingCallbacks(visualObj, {}).noteTimings : [];
   return view.timings;
 }
@@ -153,6 +182,7 @@ function render() {
   if (!view.current) return;
   renderList();
   renderInfo();
+  renderSections();
   renderScore();
   syncUrl();
 }
@@ -182,16 +212,27 @@ function stop() {
   if (view.current && view.shown !== view.keyShift) { renderScore(); renderKeySummary(view.keyShift); }
 }
 
+/** 譜比畫面長時，播到畫面外（或被下方控制列蓋住）就捲過去 */
+function followCursor(ev) {
+  const el = ev?.elements?.[0]?.[0];
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  const top = document.querySelector('.site-head').getBoundingClientRect().bottom;
+  const bottom = document.querySelector('.practice-controls').getBoundingClientRect().top;
+  const tabRoom = view.tab ? 90 : 10;
+  if (r.top < top + 10 || r.bottom + tabRoom > bottom) window.scrollBy({ top: r.top - top - 70, behavior: 'smooth' });
+}
+
 async function play() {
   if (typeof ABCJS === 'undefined' || !ABCJS.synth?.supportsAudio()) { showToast(t('scores.noAudio')); return; }
   const mode = $('key-mode').value;
-  const plan = keyPlan(view.keyShift, mode, parseInt($('key-repeats').value, 10), lowestShift(view.current.abc));
+  const plan = keyPlan(view.keyShift, mode, parseInt($('key-repeats').value, 10), lowestShift(activeAbc()));
   const keys = plan.filter((s, i) => i === 0 || plan[i - 1] !== s);
   setPlayingUi(true);
   $('run-status').textContent = t('practice.preparing');
   try {
     await player.start({
-      abc: view.current.abc,
+      abc: activeAbc(),
       bpm: view.bpm,
       plan,
       click: $('click-on').checked,
@@ -213,6 +254,7 @@ async function play() {
       onCursor: ev => {
         clearCursor();
         ev?.elements?.forEach(set => set.forEach(el => el.classList.add('abcjs-playing')));
+        followCursor(ev);
       },
     });
     if ($('countin-on').checked && player.playing && $('run-status').textContent === t('practice.preparing')) {
@@ -248,6 +290,7 @@ async function select(ex, { keepTempo = false } = {}) {
   }
   if (wanted !== ex) return false;
   if (player.playing) stop();
+  if (view.current && view.current !== ex) view.section = -1;
   view.current = ex;
   if (!keepTempo) setBpm(ex.bpm);
   render();
@@ -275,7 +318,7 @@ const pageApi = {
 
 // ===== 啟動 =====
 const url = readUrl();
-Object.assign(view, { instrument: url.instrument, keyShift: url.keyShift, tab: url.tab });
+Object.assign(view, { instrument: url.instrument, keyShift: url.keyShift, tab: url.tab, section: Math.max(-1, url.section) });
 
 $('ex-list').addEventListener('click', e => {
   const btn = e.target.closest('[data-ex]');
@@ -295,6 +338,13 @@ $('ex-filters').addEventListener('click', e => {
   if ('level' in b.dataset) view.level = parseInt(b.dataset.level, 10);
   renderFilters();
   renderList();
+});
+$('ex-sections').addEventListener('click', e => {
+  const b = e.target.closest('[data-section]');
+  if (!b) return;
+  if (player.playing) stop();
+  view.section = parseInt(b.dataset.section, 10);
+  render();
 });
 document.querySelectorAll('.instrument-btn').forEach(btn => btn.addEventListener('click', () => {
   if (player.playing) stop();
