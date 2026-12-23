@@ -1,0 +1,13 @@
+X:1
+T:Melodic Minor 7th Chords: 3rd Inversion
+%type: sevenths
+%style: Melodic Minor
+%level: 2
+%note: 旋律小音階順接七和弦，第三轉位：每個和弦依 7-1-3-5 的順序彈，沿音階往上到高八度，再原路倒著彈回來。各級和弦依序是m(maj7)、m7、maj7(#5)、7、7、m7b5、m7b5。上行、下行都用爵士旋律小音階（升六、升七級）。
+%note-en: Diatonic seventh chords in melodic minor, 3rd inversion: play each chord as 7-1-3-5, climb the scale to the octave, then retrace every note back down. Chord qualities in order: m(maj7), m7, maj7(#5), 7, 7, m7b5, m7b5. Uses the jazz form, with the raised 6th and 7th both up and down.
+M:4/4
+L:1/8
+Q:1/4=80
+K:Cm
+"C-maj7"=B,CEG "Dm7"CDF=A | "Ebmaj7(#5)"DEG=B "F7"EF=Ac | "G7"FG=Bd "Am7b5"G=Ace | "Bm7b5"=A=Bdf "C-maj7"Bceg |
+"C-maj7"gec=B "Bm7b5"fdB=A | "Am7b5"ec=AG "G7"d=BGF | "F7"c=AFE "Ebmaj7(#5)"=BGED | "Dm7"=AFDC "C-maj7"GEC=B, |]

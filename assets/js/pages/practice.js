@@ -1,6 +1,6 @@
 // 練習頁：Lick、音階模進、琶音……列表（依分類分組、可依風格和難度篩選）＋ 譜 ＋ 練習播放器。
 import { loadExercises, loadAbc, TYPES, LEVELS, sortExercises } from '../practice-data.js';
-import { createPlayer, keyPlan, wrapShift, withTempo } from '../practice-player.js';
+import { createPlayer, keyPlan, wrapShift, lowestShift, withTempo } from '../practice-player.js';
 import { initPracticeEditor } from '../practice-editor.js';
 import { ABC_FORMAT, abcLayout } from '../score.js';
 import { INSTRUMENTS } from '../state.js';
@@ -51,7 +51,8 @@ function syncUrl() {
 
 // ===== 調性 =====
 const keyFor = shift => { const k = parseKey(view.current.abc); return keyName(mod12(k.tonic + shift), k.minor); };
-const writtenShift = shift => wrapShift(shift + INSTRUMENTS[view.instrument].offset);
+// C 譜和實際發聲同一個八度；移調樂器的譜收在 -6 ~ +5，以免跑太高
+const writtenShift = shift => (view.instrument === 'c' ? shift : wrapShift(shift + INSTRUMENTS[view.instrument].offset));
 const shortKey = name => prettyKey(name.replace(' major', '').replace(' minor', 'm'));
 
 // ===== 列表與篩選 =====
@@ -117,18 +118,33 @@ function renderKeySummary(shift) {
     });
 }
 
+/** 有六線譜時，每行譜之間多留空間，下一行的和弦才不會疊到六線譜（ABCjs 只認 %%vskip） */
+function spaceLines(abc) {
+  let inBody = false, music = 0;
+  return abc.split(/\r?\n/).flatMap(line => {
+    const isMusic = inBody && line.trim() && !/^(%|[A-Za-z]:)/.test(line);
+    if (/^K:/.test(line)) inBody = true;
+    return isMusic && music++ > 0 ? ['%%vskip 30', line] : [line];
+  }).join('\n');
+}
+
 /** 畫出 shift 這個移調的譜，回傳播放游標用的時間表 */
 function renderScore(shift = view.keyShift) {
   if (typeof ABCJS === 'undefined') { $('paper').innerHTML = `<p class="muted">${t('scores.noEngine')}</p>`; return []; }
   view.shown = shift;
+  let abc = withTempo(view.current.abc, view.bpm);
   const opts = {
     responsive: 'resize', add_classes: true, format: ABC_FORMAT,
     visualTranspose: writtenShift(shift),
     paddingtop: 10, paddingbottom: 10, paddingleft: 4, paddingright: 4,
     ...abcLayout($('paper')),
   };
-  if (view.tab && view.instrument === 'c') opts.tablature = [{ instrument: 'guitar', label: '', tuning: TUNING }];
-  const visualObj = ABCJS.renderAbc('paper', withTempo(view.current.abc, view.bpm), opts)[0];
+  if (view.tab && view.instrument === 'c') {
+    opts.tablature = [{ instrument: 'guitar', label: '', tuning: TUNING }];
+    opts.paddingbottom = 40; // 最低弦的數字才不會被切掉
+    abc = spaceLines(abc);
+  }
+  const visualObj = ABCJS.renderAbc('paper', abc, opts)[0];
   view.timings = visualObj ? new ABCJS.TimingCallbacks(visualObj, {}).noteTimings : [];
   return view.timings;
 }
@@ -169,7 +185,7 @@ function stop() {
 async function play() {
   if (typeof ABCJS === 'undefined' || !ABCJS.synth?.supportsAudio()) { showToast(t('scores.noAudio')); return; }
   const mode = $('key-mode').value;
-  const plan = keyPlan(view.keyShift, mode, parseInt($('key-repeats').value, 10));
+  const plan = keyPlan(view.keyShift, mode, parseInt($('key-repeats').value, 10), lowestShift(view.current.abc));
   const keys = plan.filter((s, i) => i === 0 || plan[i - 1] !== s);
   setPlayingUi(true);
   $('run-status').textContent = t('practice.preparing');

@@ -1,0 +1,13 @@
+X:1
+T:Major Triads: Root Position
+%type: triads
+%style: Major
+%level: 1
+%note: 大調音階順接三和弦，原位：每個和弦依 1-3-5 的順序彈，沿音階往上到高八度，再原路倒著彈回來。各級和弦依序是大、小、小、大、大、小、減。
+%note-en: Diatonic triads in major, root position: play each chord as 1-3-5, climb the scale to the octave, then retrace every note back down. Chord qualities in order: major, minor, minor, major, major, minor, diminished.
+M:2/4
+L:1/8
+Q:1/4=60
+K:C
+"C"(3CEG "Dm"(3DFA | "Em"(3EGB "F"(3FAc | "G"(3GBd "Am"(3Ace | "Bdim"(3Bdf "C"(3ceg |
+"C"(3gec "Bdim"(3fdB | "Am"(3ecA "G"(3dBG | "F"(3cAF "Em"(3BGE | "Dm"(3AFD "C"(3GEC |]

@@ -1,0 +1,13 @@
+X:1
+T:Melodic Minor Triads: 2nd Inversion
+%type: triads
+%style: Melodic Minor
+%level: 2
+%note: 旋律小音階順接三和弦，第二轉位：每個和弦依 5-1-3 的順序彈，沿音階往上到高八度，再原路倒著彈回來。各級和弦依序是小、小、增、大、大、減、減。上行、下行都用爵士旋律小音階（升六、升七級）。
+%note-en: Diatonic triads in melodic minor, 2nd inversion: play each chord as 5-1-3, climb the scale to the octave, then retrace every note back down. Chord qualities in order: minor, minor, augmented, major, major, diminished, diminished. Uses the jazz form, with the raised 6th and 7th both up and down.
+M:2/4
+L:1/8
+Q:1/4=60
+K:Cm
+"Cm"(3Gce "Dm"(3=Adf | "Eb+"(3=Beg "F"(3cf=a | "G"(3dg=b "Adim"(3e=ac' | "Bdim"(3f=bd' "Cm"(3gc'e' |
+"Cm"(3e'c'g "Bdim"(3d'=bf | "Adim"(3c'=ae "G"(3=bgd | "F"(3=afc "Eb+"(3ge=B | "Dm"(3fd=A "Cm"(3ecG |]

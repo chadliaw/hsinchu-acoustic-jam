@@ -1,0 +1,13 @@
+X:1
+T:Major 7th Chords: Root Position
+%type: sevenths
+%style: Major
+%level: 1
+%note: 大調音階順接七和弦，原位：每個和弦依 1-3-5-7 的順序彈，沿音階往上到高八度，再原路倒著彈回來。各級和弦依序是maj7、m7、m7、maj7、7、m7、m7b5。
+%note-en: Diatonic seventh chords in major, root position: play each chord as 1-3-5-7, climb the scale to the octave, then retrace every note back down. Chord qualities in order: maj7, m7, m7, maj7, 7, m7, m7b5.
+M:4/4
+L:1/8
+Q:1/4=80
+K:C
+"Cmaj7"CEGB "Dm7"DFAc | "Em7"EGBd "Fmaj7"FAce | "G7"GBdf "Am7"Aceg | "Bm7b5"Bdfa "Cmaj7"cegb |
+"Cmaj7"bgec "Bm7b5"afdB | "Am7"gecA "G7"fdBG | "Fmaj7"ecAF "Em7"dBGE | "Dm7"cAFD "Cmaj7"BGEC |]

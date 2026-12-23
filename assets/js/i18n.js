@@ -53,6 +53,8 @@ const STRINGS = {
   'practice.loadFailed': ['練習清單載入失敗：{msg}', 'Couldn’t load the exercises: {msg}'],
   'practice.type.lick': ['樂句 Lick', 'Licks'],
   'practice.type.scale': ['音階模進', 'Scale patterns'],
+  'practice.type.triads': ['順接三和弦', 'Diatonic triads'],
+  'practice.type.sevenths': ['順接七和弦', 'Diatonic 7th chords'],
   'practice.type.arpeggio': ['琶音', 'Arpeggios'],
   'practice.type.rhythm': ['節奏', 'Rhythm'],
   'practice.type.technique': ['技巧', 'Technique'],

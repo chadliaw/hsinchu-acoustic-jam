@@ -1,0 +1,13 @@
+X:1
+T:Harmonic Minor Triads: 1st Inversion
+%type: triads
+%style: Harmonic Minor
+%level: 2
+%note: 和聲小音階順接三和弦，第一轉位：每個和弦依 3-5-1 的順序彈，沿音階往上到高八度，再原路倒著彈回來。各級和弦依序是小、減、增、小、大、大、減。
+%note-en: Diatonic triads in harmonic minor, 1st inversion: play each chord as 3-5-1, climb the scale to the octave, then retrace every note back down. Chord qualities in order: minor, diminished, augmented, minor, major, major, diminished.
+M:2/4
+L:1/8
+Q:1/4=60
+K:Cm
+"Cm"(3EGc "Ddim"(3FAd | "Eb+"(3G=Be "Fm"(3Acf | "G"(3=Bdg "Ab"(3cea | "Bdim"(3df=b "Cm"(3egc' |
+"Cm"(3c'ge "Bdim"(3=bfd | "Ab"(3aec "G"(3gd=B | "Fm"(3fcA "Eb+"(3e=BG | "Ddim"(3dAF "Cm"(3cGE |]

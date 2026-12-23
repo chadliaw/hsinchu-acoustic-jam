@@ -348,7 +348,7 @@ details summary { cursor: pointer; color: var(--faint); font-size: 14px; }
 @media (max-width: 860px) {
   .cof { grid-template-columns: 1fr; }
   /* 曲目列表收到譜的上方，平常只顯示目前曲目，點一下展開 */
-  .score-layout { grid-template-columns: 1fr; margin-top: 20px; }
+  .score-layout { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
   .song-picker { position: static; max-height: none; overflow: visible; margin-bottom: 22px; border-bottom: 1px solid var(--ink); }
   .picker-toggle { display: flex; align-items: baseline; gap: 8px; width: 100%; background: none; border: 0; padding: 9px 2px; text-align: left; font-size: 15px; }
   .picker-toggle b { font-family: var(--hand); font-size: 19px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

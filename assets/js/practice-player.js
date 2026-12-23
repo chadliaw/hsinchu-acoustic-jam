@@ -8,8 +8,16 @@ import { mod12 } from './music.js';
 const SOUNDFONT = 'https://paulrosen.github.io/midi-js-soundfonts/abcjs/';
 const LOOKAHEAD = 0.6; // 提前幾秒排下一段
 
-/** 半音數收在 -6 ~ +5：移調後的音域不會離原本太遠 */
-export const wrapShift = n => { const m = mod12(n); return m > 5 ? m - 12 : m; };
+/** 半音數收在 min ~ min+11（預設 -6 ~ +5）：移調後的音域不會離原本太遠 */
+export const wrapShift = (n, min = -6) => min + mod12(n - min);
+
+const GUITAR_LOW = 52; // 吉他最低的空弦 E（ABC 寫成 E,）
+/** 這個練習最多能往下移幾個半音，還彈得到（不低於吉他最低音）；至少 -6 */
+export function lowestShift(abc) {
+  const tracks = ABCJS.renderAbc('*', abc)[0].setUpAudio({ chordsOff: true }).tracks;
+  const pitches = tracks.flat().filter(e => e.cmd === 'note').map(e => e.pitch);
+  return pitches.length ? Math.min(0, Math.max(-6, GUITAR_LOW - Math.min(...pitches))) : -6;
+}
 
 /** 把 ABC 的速度改成 bpm（保留原本的拍子單位，例如 Q:3/8=） */
 export function withTempo(abc, bpm) {
@@ -28,10 +36,11 @@ export function beatsPerBar(abc) {
 /**
  * 練習的順序：每個調重複 repeats 次。
  * mode: 'one'（只在目前的調）、'fourths'（五度圈，往上四度：C F B♭ E♭…）、'chromatic'（每次升半音）
+ * min：最低移到幾個半音（見 lowestShift），太低的調改成高八度
  */
-export function keyPlan(startShift, mode, repeats) {
+export function keyPlan(startShift, mode, repeats, min = -6) {
   const step = mode === 'fourths' ? 5 : mode === 'chromatic' ? 1 : 0;
-  const keys = step ? Array.from({ length: 12 }, (_, i) => wrapShift(startShift + i * step)) : [startShift];
+  const keys = step ? Array.from({ length: 12 }, (_, i) => wrapShift(startShift + i * step, min)) : [startShift];
   return keys.flatMap(shift => Array(Math.max(1, repeats)).fill(shift));
 }
 
