@@ -11,7 +11,6 @@ import { t, esc } from '../i18n.js';
 const $ = id => document.getElementById(id);
 initLayout('practice');
 
-const TUNING = ['E,', 'A,', 'D', 'G', 'B', 'e'];
 const prettyKey = k => (k || '').replace(/^([A-G])b/, '$1♭').replace(/^([A-G])#/, '$1♯');
 
 const view = {
@@ -19,7 +18,6 @@ const view = {
   current: null,       // 目前顯示的練習
   keyShift: 0,         // 音樂會調的升降（實際發聲）
   instrument: 'c',
-  tab: false,
   style: '',           // 篩選：風格（空字串 = 全部）
   level: 0,            // 篩選：難度（0 = 全部）
   bpm: 100,
@@ -29,7 +27,7 @@ const view = {
 };
 const player = createPlayer();
 
-// ===== 網址：?ex=am6-arpeggio&inst=bb&shift=2&tab=1 =====
+// ===== 網址：?ex=am6-arpeggio&inst=bb&shift=2&part=1 =====
 function readUrl() {
   const p = new URLSearchParams(location.search);
   const shift = parseInt(p.get('shift'), 10);
@@ -37,7 +35,6 @@ function readUrl() {
     id: p.get('ex'),
     instrument: INSTRUMENTS[p.get('inst')] ? p.get('inst') : 'c',
     keyShift: Number.isFinite(shift) ? Math.max(-6, Math.min(6, shift)) : 0,
-    tab: p.get('tab') === '1',
     section: (parseInt(p.get('part'), 10) || 0) - 1,
   };
 }
@@ -47,7 +44,6 @@ function syncUrl() {
   set('ex', view.current?.preview ? null : view.current?.id, null);
   set('inst', view.instrument, 'c');
   set('shift', view.keyShift, 0);
-  set('tab', view.tab ? '1' : '0', '0');
   set('part', view.section + 1, 0);
   history.replaceState(null, '', url);
 }
@@ -129,9 +125,6 @@ function renderInfo() {
   $('edit-ex').classList.toggle('hidden', !!ex.preview);
   $('transpose-display').textContent = view.keyShift > 0 ? `+${view.keyShift}` : `${view.keyShift}`;
   document.querySelectorAll('.instrument-btn').forEach(b => b.classList.toggle('is-on', b.dataset.instrument === view.instrument));
-  $('show-tab').checked = view.tab;
-  $('show-tab').disabled = view.instrument !== 'c';
-  $('show-tab').closest('label').title = view.instrument === 'c' ? '' : t('practice.tabOnlyC');
   renderKeySummary(view.keyShift);
 }
 
@@ -146,33 +139,72 @@ function renderKeySummary(shift) {
     });
 }
 
-/** 有六線譜時，每行譜之間多留空間，下一行的和弦才不會疊到六線譜（ABCjs 只認 %%vskip） */
-function spaceLines(abc) {
-  let inBody = false, music = 0;
-  return abc.split(/\r?\n/).flatMap(line => {
-    const isMusic = inBody && line.trim() && !/^(%|[A-Za-z]:)/.test(line);
-    if (/^K:/.test(line)) inBody = true;
-    return isMusic && music++ > 0 ? ['%%vskip 30', line] : [line];
-  }).join('\n');
+const LETTERS = 'CDEFGAB';
+const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
+const ACC = { '': 0, '#': 1, b: -1 };
+/** 和弦移調：根音的字母跟著主音一起移，拼法才會和譜上的音一致（G 小調的導音是 F♯，不是 G♭） */
+function respell(name, from, to) {
+  const steps = LETTERS.indexOf(to[0]) - LETTERS.indexOf(from[0]);
+  const pc = r => LETTER_PC[LETTERS.indexOf(r[0])] + ACC[r[1] || ''];
+  const move = root => {
+    const letter = mod7(LETTERS.indexOf(root[0]) + steps);
+    let acc = mod12(pc(root) + pc(to) - pc(from) - LETTER_PC[letter]);
+    if (acc > 6) acc -= 12;
+    return LETTERS[letter] + (acc > 0 ? '♯'.repeat(acc) : '♭'.repeat(-acc));
+  };
+  return name.replace(/^[A-G][#b]?/, move).replace(/\/([A-G][#b]?)$/, (m, bass) => `/${move(bass)}`)
+    .replace(/\(#(\d+)\)/, '♯$1').replace(/b(?=\d)/g, '♭').replace(/#(?=\d)/g, '♯');
+}
+const mod7 = n => ((n % 7) + 7) % 7;
+
+/**
+ * 和弦名稱改用「不佔寬度」的註解（"^Am7"）來畫：ABCjs 會替和弦名稱預留寬度，全算在它下面那個音旁邊，
+ * 八分音符多的練習就會第一個音很寬、其他音擠成一團。聲音用原本的 ABC，不受影響。
+ */
+function floatChords(abc, visualTranspose) {
+  const root = shift => {
+    const key = ABCJS.renderAbc('*', abc, { visualTranspose: shift })[0].lines.find(l => l.staff)?.staff[0].key;
+    return key?.root + ({ sharp: '#', flat: 'b', '#': '#', b: 'b' }[key?.acc] || '');
+  };
+  const [from, to] = [root(0), root(visualTranspose)];
+  if (!/^[A-G]/.test(from) || !/^[A-G]/.test(to)) return abc; // 沒有調性（K:none 等）就照原樣畫
+  const lines = abc.split(/\r?\n/);
+  const k = lines.findIndex(l => /^K:/.test(l));
+  return lines.map((line, n) => (n <= k || /^(%|[A-Za-z]:)/.test(line) ? line
+    : line.replace(/"([A-G][^"]*)"/g, (m, name) => `"^${respell(name, from, to)}"`))).join('\n');
+}
+
+/** 同一行的和弦名稱有沒有互相擠到（ABCjs 放不下時會把其中一個往上疊一層） */
+function chordsCollide() {
+  const chords = [...document.querySelectorAll('#paper .abcjs-chord text, #paper text.abcjs-chord')]
+    .map(el => ({ line: el.closest('[class*="abcjs-l"]')?.classList.value.match(/abcjs-l\d+/)?.[0], box: el.getBBox() }));
+  return chords.some((c, i) => {
+    const prev = chords[i - 1];
+    return prev && prev.line === c.line && (Math.abs(prev.box.y - c.box.y) > 3 || prev.box.x + prev.box.width > c.box.x - 3);
+  });
 }
 
 /** 畫出 shift 這個移調的譜，回傳播放游標用的時間表 */
 function renderScore(shift = view.keyShift) {
   if (typeof ABCJS === 'undefined') { $('paper').innerHTML = `<p class="muted">${t('scores.noEngine')}</p>`; return []; }
   view.shown = shift;
-  let abc = withTempo(activeAbc(), view.bpm);
+  const abc = floatChords(withTempo(activeAbc(), view.bpm), writtenShift(shift));
   const opts = {
-    responsive: 'resize', add_classes: true, format: ABC_FORMAT,
+    responsive: 'resize', add_classes: true, format: { ...ABC_FORMAT, annotationfont: 'Kalam 14' },
     visualTranspose: writtenShift(shift),
     paddingtop: 10, paddingbottom: 10, paddingleft: 4, paddingright: 4,
-    ...abcLayout($('paper')),
   };
-  if (view.tab && view.instrument === 'c') {
-    opts.tablature = [{ instrument: 'guitar', label: '', tuning: TUNING }];
-    opts.paddingbottom = 40; // 最低弦的數字才不會被切掉
-    abc = spaceLines(abc);
+  // 從一般寬度開始畫，和弦名稱互相擠到就加寬再畫；記住這份譜需要的寬度，換調時不用重試
+  const start = abcLayout($('paper')).staffwidth ?? 680;
+  const fitKey = `${view.current.id}/${view.section}/${start}`;
+  if (view.fit?.key !== fitKey) view.fit = { key: fitKey, width: start };
+  let visualObj;
+  for (;;) {
+    visualObj = ABCJS.renderAbc('paper', abc, { ...opts, staffwidth: view.fit.width })[0];
+    document.querySelectorAll('#paper .abcjs-annotation').forEach(el => el.classList.add('abcjs-chord'));
+    if (view.fit.width >= 1000 || !chordsCollide()) break;
+    view.fit.width += 80;
   }
-  const visualObj = ABCJS.renderAbc('paper', abc, opts)[0];
   boxParts($('paper'));
   view.timings = visualObj ? new ABCJS.TimingCallbacks(visualObj, {}).noteTimings : [];
   return view.timings;
@@ -219,8 +251,7 @@ function followCursor(ev) {
   const r = el.getBoundingClientRect();
   const top = document.querySelector('.site-head').getBoundingClientRect().bottom;
   const bottom = document.querySelector('.practice-controls').getBoundingClientRect().top;
-  const tabRoom = view.tab ? 90 : 10;
-  if (r.top < top + 10 || r.bottom + tabRoom > bottom) window.scrollBy({ top: r.top - top - 70, behavior: 'smooth' });
+  if (r.top < top + 10 || r.bottom + 10 > bottom) window.scrollBy({ top: r.top - top - 70, behavior: 'smooth' });
 }
 
 async function play() {
@@ -318,7 +349,7 @@ const pageApi = {
 
 // ===== 啟動 =====
 const url = readUrl();
-Object.assign(view, { instrument: url.instrument, keyShift: url.keyShift, tab: url.tab, section: Math.max(-1, url.section) });
+Object.assign(view, { instrument: url.instrument, keyShift: url.keyShift, section: Math.max(-1, url.section) });
 
 $('ex-list').addEventListener('click', e => {
   const btn = e.target.closest('[data-ex]');
@@ -359,11 +390,6 @@ const shiftBy = d => () => {
 $('transpose-down').addEventListener('click', shiftBy(-1));
 $('transpose-up').addEventListener('click', shiftBy(1));
 $('transpose-reset').addEventListener('click', shiftBy(0));
-$('show-tab').addEventListener('change', e => {
-  if (player.playing) stop();
-  view.tab = e.target.checked;
-  render();
-});
 $('bpm').addEventListener('input', e => { setBpm(e.target.value); restartIfPlaying(); });
 $('bpm-down').addEventListener('click', () => { setBpm(view.bpm - 5); restartIfPlaying(); });
 $('bpm-up').addEventListener('click', () => { setBpm(view.bpm + 5); restartIfPlaying(); });

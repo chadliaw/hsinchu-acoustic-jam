@@ -46,7 +46,7 @@ const STRINGS = {
   'nav.practice': ['練習', 'Practice'],
   // ===== 練習頁 =====
   'practice.title': ['練習', 'Practice'],
-  'practice.intro': ['Lick、音階模進、琶音……每個練習都能循環播放、自動跑 12 個調、調整速度，也能顯示吉他六線譜。', 'Licks, scale patterns, arpeggios… Loop any exercise, run it through all 12 keys, change the tempo, and show guitar tab.'],
+  'practice.intro': ['Lick、音階模進、琶音……每個練習都能循環播放、自動跑 12 個調，也能調整速度。', 'Licks, scale patterns, arpeggios… Loop any exercise, run it through all 12 keys, and change the tempo.'],
   'practice.list': ['練習', 'Exercise'],
   'practice.all': ['全部', 'All'],
   'practice.empty': ['沒有符合條件的練習。', 'No exercises match.'],
@@ -64,8 +64,6 @@ const STRINGS = {
   'practice.level.1': ['入門', 'Beginner'],
   'practice.level.2': ['中級', 'Intermediate'],
   'practice.level.3': ['進階', 'Advanced'],
-  'practice.tab': ['吉他六線譜', 'Guitar tab'],
-  'practice.tabOnlyC': ['六線譜只在 C 譜（吉他）顯示', 'Tab is only shown on the C part (guitar)'],
   'practice.keys': ['調性', 'Keys'],
   'practice.keysOne': ['只練目前的調', 'Current key only'],
   'practice.keysFourths': ['12 個調（五度圈：C F B♭ E♭…）', 'All 12 keys (cycle of 4ths: C F B♭ E♭…)'],
