@@ -306,6 +306,40 @@ details summary { cursor: pointer; color: var(--faint); font-size: 14px; }
 .bpm-big button { width: 42px; height: 42px; font-size: 22px; padding: 0; }
 .scale-marks { display: flex; justify-content: space-between; font-size: 12px; color: var(--faint); margin-top: 6px; }
 
+/* ===== 吉他和弦頁 ===== */
+/* 中文字型的 ♭ ♯ 是全形寬度，這一頁改用系統的符號字型 */
+@font-face { font-family: "Accidentals"; src: local("Segoe UI Symbol"), local("Apple Symbols"), local("Arial Unicode MS"), local("DejaVu Sans"), local("Noto Sans Symbols2"); unicode-range: U+266D-266F; }
+#chord-body { --hand: "Accidentals", "Kalam", "Noto Serif TC", cursive; font-family: "Accidentals", var(--serif); }
+.chord-top { margin-top: 24px; gap: 10px 20px; }
+.chord-sec { margin-top: 36px; }
+.chord-sec > p { max-width: 46em; margin: 0 0 14px; }
+.chord-movable { margin-top: 44px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); padding: 12px 0; display: grid; gap: 8px; }
+.chord-picker { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.chord-picker .chip { min-width: 38px; }
+.chord-set { font-size: 15px; margin: 22px 0 8px; }
+.chord-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
+.chord-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 640px; }
+.chord-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 860px; }
+.chord-card { background: none; border: 1px solid var(--soft); padding: 8px 6px 8px; text-align: center; min-width: 0; line-height: 1.35; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+.chord-card:hover { border-color: var(--ink); }
+.chord-card b { font-family: var(--hand); font-size: 21px; line-height: 28px; white-space: nowrap; }
+.chord-card b.long { font-size: 16px; }
+.chord-card span { display: block; font-size: 13px; color: var(--faint); }
+.chord-card svg { display: block; width: 100%; max-width: 136px; margin: 2px auto 0; }
+.chord-card text { font: 700 11px var(--hand); text-anchor: middle; dominant-baseline: central; }
+.chord-card text.cd-wide { font-size: 8.5px; letter-spacing: -.03em; }
+.cd-line { stroke: var(--ink); stroke-width: .8; }
+.cd-nut { stroke: var(--ink); stroke-width: 3.5; }
+.cd-barre { stroke: var(--ink); stroke-width: 9; stroke-linecap: round; opacity: .35; }
+.cd-dot { fill: var(--ink); }
+.cd-dot.is-root { fill: var(--mark); }
+.chord-card .cd-text { fill: var(--paper); }
+.cd-open { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.cd-open.is-root { stroke: var(--mark); }
+.chord-card .cd-open-text { font-size: 9.5px; fill: var(--ink); }
+.chord-card .cd-open-text.is-root { fill: var(--mark); }
+.chord-card .cd-fret, .chord-card .cd-mute { font-size: 13px; fill: var(--ink); }
+
 /* ===== 網誌 ===== */
 .filter { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 24px 0 8px; font-size: 15px; }
 .filter button { background: none; border: 0; padding: 0; }
@@ -361,6 +395,9 @@ details summary { cursor: pointer; color: var(--faint); font-size: 14px; }
   .song-picker:not(.open) .ex-new { display: none; }
 }
 @media (max-width: 720px) {
+  .chord-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chord-grid.cols-3 { gap: 6px; }
+  .chord-grid.cols-3 .chord-card { padding: 6px 2px; }
   .wrap { padding: 0 16px; }
   .title { font-size: 42px; margin-top: 24px; }
   .title.cjk { font-size: 32px; }

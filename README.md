@@ -10,6 +10,7 @@
 | `index.html` | 首頁：本期聚會、三大板塊入口、最新文章、合奏禮儀 |
 | `scores.html` | 樂譜：五線譜＋和弦記號、C/Bb/Eb 記譜、升降 Key、試聽、和弦循環伴奏 |
 | `practice.html` | 練習：Lick、音階模進、琶音……循環播放、自動跑 12 個調、調速度、節拍器 |
+| `chords.html` | 吉他和弦：按難度分類的按法，簡單（開放、封閉、三和弦轉位）、中等（開放七和弦、drop 2、drop 3），可試聽 |
 | `tools.html` | 小工具：工具目錄（本站＋外部）、五度圈、音階查詢、節拍器 |
 | `blog.html` / `post.html` | 網誌：分類列表、Markdown 文章（可嵌入可播放樂譜） |
 
@@ -177,6 +178,10 @@ K:Am
 - 速度可以隨時調（播放中也可以），節拍器、預備拍可以開關；空白鍵開始／停止。
 - 一個練習可以有好幾段：在 ABC 裡每段前面加一行 `P:段落名稱`，練習頁就會出現段落按鈕，可以只練其中一段。
 - 網址會記住練習、樂器、移調、段落，可以直接分享。
+
+### 新增吉他和弦
+`data/chords.json` 的 `open.easy`（簡單）或 `open.medium`（中等）加一筆，例如 `{ "name": "Am", "frets": "x 0 2 2 1 0", "fingers": "0 0 2 3 1 0" }`。由第 6 弦寫到第 1 弦，`x` 不彈、`0` 空弦。
+目前支援的和弦種類：大三、`m`、`maj7`、`7`、`m7`、`m7b5`、`dim7`、`m(maj7)`。三和弦轉位、drop 2、drop 3 由 `assets/js/guitar-chords.js` 依音程算出，不用手寫。
 
 ### 新增外部小工具
 在 `data/tools.json` 加一筆 `"type": "external"`，填 `title`、`href`、`description`、`tags`、`source`，英文寫在 `"en": { "title": …, "description": …, "tags": [ … ] }`。
